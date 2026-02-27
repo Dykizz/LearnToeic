@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  googleId        String    @unique @map("google_id")
+  email           String    @unique
+  fullName        String?   @map("full_name")
+  avatarUrl       String?   @map("avatar_url")
+  role            Role      @default(USER)
+  refreshTokens   String[]  @default([]) @map("refresh_tokens")
+
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  lastLoginAt     DateTime? @map("last_login_at")
+
+  vocabularySets  VocabularySet[]
+  savedSets       UserSavedSet[]
+  progress        UserVocabularyProgress[]
+  settings        UserSettings?
+  streak          UserStreak?
+}
+
+model VocabularySet {
+  id          Int      @id @default(autoincrement())
+  ownerId     Int?     @map("owner")
+  name        String
+  description String?
+  language    String
+  isPublic    Boolean  @default(false) @map("is_public")
+
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  owner       User?    @relation(fields: [ownerId], references: [id])
+  vocabularies SetVocabulary[]
+  savedBy      UserSavedSet[]
+}
+
+model UserSavedSet {
+  id      BigInt @id @default(autoincrement())
+  userId  Int    @map("user_id")
+  setId   Int    @map("set_id")
+  savedAt DateTime @default(now()) @map("saved_at")
+
+  user    User   @relation(fields: [userId], references: [id])
+  set     VocabularySet @relation(fields: [setId], references: [id])
+
+  @@unique([userId, setId])
+}
+
+model Vocabulary {
+  id              Int      @id @default(autoincrement())
+  word            String
+  meaning         String
+  partOfSpeech    String?  @map("part_of_speech")
+  pronunciation   String?
+  exampleSentence String?  @map("example_sentence")
+  meaningExample  String?  @map("meaning_example")
+  difficulty      Int      // 1-6 CEFR
+
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  sets            SetVocabulary[]
+  progress        UserVocabularyProgress[]
+}
+
+model SetVocabulary {
+  setId        Int       @map("set_id")
+  vocabularyId Int       @map("vocabulary_id")
+  addedAt      DateTime  @default(now()) @map("added_at")
+
+  set          VocabularySet @relation(fields: [setId], references: [id])
+  vocabulary   Vocabulary    @relation(fields: [vocabularyId], references: [id])
+
+  @@id([setId, vocabularyId])
+}
+
+model UserVocabularyProgress {
+  userId          Int      @map("user_id")
+  vocabularyId    Int      @map("vocabulary_id")
+
+  easeFactor      Decimal  @default(2.5) @db.Decimal(3,2)
+  intervalDays    Int      @default(0)
+  dueDate         DateTime @map("due_date")
+  repetitions     Int      @default(0)
+  stage           Int      @default(0)
+
+  totalReviews    Int      @default(0)
+  correctReviews  Int      @default(0)
+  lastReviewResult Boolean?
+
+  firstReviewedAt DateTime? @map("first_reviewed_at")
+  lastReviewedAt  DateTime? @map("last_reviewed_at")
+
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  user            User       @relation(fields: [userId], references: [id])
+  vocabulary      Vocabulary @relation(fields: [vocabularyId], references: [id])
+
+  @@id([userId, vocabularyId])
+  @@index([userId, dueDate], name: "idx_user_due")
+  @@index([userId, stage], name: "idx_user_stage")
+}
+
+model UserSettings {
+  userId          Int      @id @map("user_id")
+  dailyGoal       Int      @default(20)
+  preferredMethods Json    @default("[\"flashcard\",\"quiz\"]")
+  reminderEnabled Boolean  @default(true)
+  reminderTime    DateTime? @db.Time
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user            User     @relation(fields: [userId], references: [id])
+}
+
+model UserStreak {
+  userId          Int      @id @map("user_id")
+  currentStreak   Int      @default(0)
+  longestStreak   Int      @default(0)
+  lastActivityDate DateTime? @db.Date
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user            User     @relation(fields: [userId], references: [id])
+}
