@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Observable, tap } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
-import * as ms from 'ms';
+import ms from 'ms';
 
 @Injectable()
 export class SetRefreshTokenInterceptor implements NestInterceptor {
