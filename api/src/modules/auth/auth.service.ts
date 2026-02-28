@@ -77,12 +77,19 @@ export class AuthService {
     if (!refreshToken) {
       throw new UnauthorizedException('Không tìm thấy refresh token');
     }
-    const payload = await this.jwtService.verifyAsync<IJwtPayload>(
+    const decoded = await this.jwtService.verifyAsync<IJwtPayload>(
       refreshToken,
       {
         secret: this.configService.get<string>('JWT_REFRESH_TOKEN_SECRET'),
       },
     );
+
+    const payload: IJwtPayload = {
+      id: decoded.id,
+      fullName: decoded.fullName,
+      email: decoded.email,
+      role: decoded.role,
+    };
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.id },
