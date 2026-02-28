@@ -1,4 +1,4 @@
-import { IPaginationMeta } from "@/app/types/pagination";
+import { IPaginationMeta } from "@/types/pagination";
 import {
   Pagination,
   PaginationContent,

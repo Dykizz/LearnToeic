@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { useVocabularySetDetail } from "@/app/services/vocabularies";
+import { useVocabularySetDetail } from "@/services/vocabularies";
 import { VocabularyCard } from "./_components/VocabularyCard";
 import {
   HeaderSkeleton,

@@ -1,8 +1,8 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 import { toast } from "sonner";
-import { useAuthStore } from "@/app/store/use-auth-store";
-import { useAppStore } from "@/app/store/app-store";
-import { IAuthResponse } from "@/app/types/auth";
+import { useAuthStore } from "@/stores/use-auth-store";
+import { useAppStore } from "@/stores/app-store";
+import { IAuthResponse } from "@/types/auth";
 
 interface ApiResponse<T> {
   success: boolean;

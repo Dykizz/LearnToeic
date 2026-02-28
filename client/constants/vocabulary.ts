@@ -1,4 +1,4 @@
-import { VocabularyItemFormValues } from "../../schemas/vocabularies";
+import { VocabularyItemFormValues } from "../schemas/vocabularies";
 
 export const LANGUAGES = [
   { value: "en", label: "Tiếng Anh" },

@@ -30,7 +30,7 @@ import {
   CreateVocabularySetFormValues,
   VocabularyItemFormValues,
 } from "@/schemas/vocabularies";
-import { useCreateVocabularySet } from "@/app/services/vocabularies";
+import { useCreateVocabularySet } from "@/services/vocabularies";
 import { VocabularyItemRow } from "./_components/VocabularyItemRow";
 import { DEFAULT_VOCAB } from "@/constants/vocabulary";
 import BackButton from "@/components/common/BackButton";

@@ -9,8 +9,8 @@ import {
   useMyVocabularySets,
   usePublicVocabularySets,
   useSavedVocabularySets,
-} from "@/app/services/vocabularies";
-import { IPaginationQuery } from "@/app/types/pagination";
+} from "@/services/vocabularies";
+import { IPaginationQuery } from "@/types/pagination";
 import Link from "next/link";
 import { SetGrid } from "./_components/SetGrid";
 import { useDebounce } from "@/hooks/use-debounce";

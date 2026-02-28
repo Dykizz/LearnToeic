@@ -1,6 +1,6 @@
 import { BookOpen, Calendar, Globe, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { IVocabularySetDetail } from "@/app/types/vocabularies";
+import { IVocabularySetDetail } from "@/types/vocabularies";
 import { formatDate } from "@/lib/utils";
 
 interface SetDetailHeaderProps {

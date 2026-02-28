@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { IVocabulary } from "@/app/types/vocabularies";
+import { IVocabulary } from "@/types/vocabularies";
 import { cn } from "@/lib/utils";
 import { speakByLang } from "@/lib/tts";
 

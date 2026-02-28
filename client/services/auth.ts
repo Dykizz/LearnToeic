@@ -1,5 +1,5 @@
 import { http } from "@/lib/http";
-import { IAuthResponse } from "@/app/types/auth";
+import { IAuthResponse } from "@/types/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 

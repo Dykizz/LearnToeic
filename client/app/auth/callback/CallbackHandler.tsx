@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuthStore } from "@/app/store/use-auth-store";
-import { IJwtPayload } from "@/app/types/auth";
+import { useAuthStore } from "@/stores/use-auth-store";
+import { IJwtPayload } from "@/types/auth";
 
 export default function CallbackHandler() {
   const searchParams = useSearchParams();

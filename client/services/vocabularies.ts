@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { http } from "@/lib/http";
-import { IPaginatedResponse, IPaginationQuery } from "@/app/types/pagination";
+import { IPaginatedResponse, IPaginationQuery } from "@/types/pagination";
 import {
   ICreateVocabularySetPayload,
   IVocabularySet,
   IVocabularySetDetail,
-} from "@/app/types/vocabularies";
+} from "@/types/vocabularies";
 
 const BASE = "/vocabularies";
 

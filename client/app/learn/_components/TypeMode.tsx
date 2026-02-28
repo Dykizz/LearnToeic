@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { IVocabulary } from "@/app/types/vocabularies";
+import { IVocabulary } from "@/types/vocabularies";
 import { cn } from "@/lib/utils";
 
 const AUTO_NEXT_DELAY = 700; // ms

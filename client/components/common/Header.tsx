@@ -13,8 +13,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuthStore } from "@/app/store/use-auth-store";
-import { authService } from "@/app/services/auth";
+import { useAuthStore } from "@/stores/use-auth-store";
+import { authService } from "@/services/auth";
 
 const NAV_LINKS = [
   { href: "/", label: "Trang chủ" },

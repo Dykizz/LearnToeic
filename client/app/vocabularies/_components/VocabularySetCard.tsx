@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Globe, Lock, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { IVocabularySet } from "@/app/types/vocabularies";
+import { IVocabularySet } from "@/types/vocabularies";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 

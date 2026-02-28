@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Volume2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { IVocabulary } from "@/app/types/vocabularies";
+import { IVocabulary } from "@/types/vocabularies";
 import { cn } from "@/lib/utils";
 import { speakEnglish } from "@/lib/tts";
 

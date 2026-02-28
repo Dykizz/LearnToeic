@@ -1,5 +1,5 @@
 import { BookOpen } from "lucide-react";
-import { IVocabularySet } from "@/app/types/vocabularies";
+import { IVocabularySet } from "@/types/vocabularies";
 import {
   VocabularySetCard,
   VocabularySetCardSkeleton,

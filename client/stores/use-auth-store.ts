@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 import { IJwtPayload } from "../types/auth";
-import { authService } from "@/app/services/auth";
+import { authService } from "@/services/auth";
 
 interface AuthState {
   user: IJwtPayload | null;
