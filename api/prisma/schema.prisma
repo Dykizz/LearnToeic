@@ -63,8 +63,8 @@ model Vocabulary {
   id              Int      @id @default(autoincrement())
   word            String
   meaning         String
-  partOfSpeech    String?  @map("part_of_speech")
-  pronunciation   String?
+  partOfSpeech    String  @map("part_of_speech")
+  pronunciation   String
   exampleSentence String?  @map("example_sentence")
   meaningExample  String?  @map("meaning_example")
   difficulty      Int      // 1-6 CEFR
