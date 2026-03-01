@@ -24,7 +24,7 @@ import {
 } from '@nestjs/swagger';
 import { AuthResponseDto } from '../dto/auth-response.dto.js';
 import type { Response } from 'express';
-import ms from 'ms';
+import { setRefreshTokenCookie } from '../../common/helpers/cookie.helper.js';
 
 @ApiTags('AUTH')
 @Controller('auth')
@@ -44,25 +44,9 @@ export class AuthController {
   @Get('google/callback')
   @ApiOperation({ summary: 'Callback sau khi đăng nhập Google' })
   @UseGuards(AuthGuard('google'))
-  async googleCallback(
-    @CurrentUser() user: IGoogleAuth,
-    @Res() res: Response,
-  ) {
+  async googleCallback(@CurrentUser() user: IGoogleAuth, @Res() res: Response) {
     const result = await this.authService.googleAuth(user);
-
-    // Set refresh token cookie
-    const refreshExpiration = this.configService.get<string>(
-      'JWT_REFRESH_TOKEN_EXPIRATION',
-    );
-    res.cookie('refreshToken', result.refreshToken, {
-      httpOnly: true,
-      secure: this.configService.get<string>('NODE_ENV') === 'production',
-      sameSite: 'strict',
-      path: '/api/v1/auth',
-      maxAge: ms(refreshExpiration as any),
-    });
-
-    // Redirect về frontend kèm accessToken
+    setRefreshTokenCookie(res, result.refreshToken, this.configService);
     const clientUrl =
       this.configService.get<string>('CLIENT_URL') ?? 'http://localhost:3000';
     const params = new URLSearchParams({
@@ -99,5 +83,6 @@ export class AuthController {
     @Cookies('refreshToken') refreshToken: string,
   ) {
     this.authService.logout(user.id, refreshToken);
+    return { clearRefreshToken: true };
   }
 }
