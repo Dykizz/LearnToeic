@@ -22,7 +22,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AuthResponseDto } from '../dto/auth-response.dto.js';
+import { AuthResponseDto } from './dto/auth-response.dto.js';
 import type { Response } from 'express';
 import { setRefreshTokenCookie } from '../../common/helpers/cookie.helper.js';
 

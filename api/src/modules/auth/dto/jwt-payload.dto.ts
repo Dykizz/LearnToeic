@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IJwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+
 import {
   IsEmail,
   IsEnum,
@@ -8,6 +8,7 @@ import {
   IsString,
 } from 'class-validator';
 import { Role } from '@prisma/client';
+import { IJwtPayload } from '../interfaces/jwt-payload.interface.js';
 
 export class JWTPayload implements IJwtPayload {
   @ApiProperty({
