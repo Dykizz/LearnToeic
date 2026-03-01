@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useVocabularySetDetail } from "@/app/services/vocabularies";
+import { useVocabularySetDetail } from "@/services/vocabularies";
 import { LearnHeader, LearnMode } from "./_components/LearnHeader";
 import { FlashcardMode } from "./_components/FlashcardMode";
 import { QuizMode } from "./_components/QuizMode";
@@ -13,8 +13,9 @@ import { ResultScreen } from "./_components/ResultScreen";
 export default function LearnPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const params = useParams();
 
-  const setId = Number(searchParams.get("setId"));
+  const setId = Number(params.setId);
   const rawMode = searchParams.get("mode") ?? "flashcard";
   const mode: LearnMode =
     rawMode === "quiz" || rawMode === "type" ? rawMode : "flashcard";

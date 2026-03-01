@@ -50,7 +50,7 @@ export function StudyModes({ setId }: StudyModesProps) {
           ({ mode, icon: Icon, label, description, className, iconClass }) => (
             <button
               key={mode}
-              onClick={() => router.push(`/learn?setId=${setId}&mode=${mode}`)}
+              onClick={() => router.push(`/learn/set/${setId}?mode=${mode}`)}
               className="group text-left"
             >
               <Card
