@@ -11,6 +11,13 @@ enum Role {
   ADMIN
 }
 
+enum STAGE {
+  NEW
+  LEARNING
+  REVIEWING
+  MASTERED
+}
+
 model User {
   id              Int       @id @default(autoincrement())
   googleId        String    @unique @map("google_id")
@@ -25,7 +32,6 @@ model User {
   lastLoginAt     DateTime? @map("last_login_at")
 
   vocabularySets  VocabularySet[]
-  savedSets       UserSavedSet[]
   progress        UserVocabularyProgress[]
   settings        UserSettings?
   streak          UserStreak?
@@ -36,31 +42,17 @@ model VocabularySet {
   ownerId     Int?     @map("owner")
   name        String
   description String?
-  language    String
-  isPublic    Boolean  @default(false) @map("is_public")
 
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  owner       User?    @relation(fields: [ownerId], references: [id])
-  vocabularies SetVocabulary[]
-  savedBy      UserSavedSet[]
-}
-
-model UserSavedSet {
-  id      BigInt @id @default(autoincrement())
-  userId  Int    @map("user_id")
-  setId   Int    @map("set_id")
-  savedAt DateTime @default(now()) @map("saved_at")
-
-  user    User   @relation(fields: [userId], references: [id])
-  set     VocabularySet @relation(fields: [setId], references: [id])
-
-  @@unique([userId, setId])
+  owner       User?        @relation(fields: [ownerId], references: [id])
+  vocabularies Vocabulary[]
 }
 
 model Vocabulary {
   id              Int      @id @default(autoincrement())
+  setId           Int      @map("set_id")
   word            String
   meaning         String
   partOfSpeech    String  @map("part_of_speech")
@@ -71,19 +63,8 @@ model Vocabulary {
 
   createdAt       DateTime @default(now()) @map("created_at")
 
-  sets            SetVocabulary[]
-  progress        UserVocabularyProgress[]
-}
-
-model SetVocabulary {
-  setId        Int       @map("set_id")
-  vocabularyId Int       @map("vocabulary_id")
-  addedAt      DateTime  @default(now()) @map("added_at")
-
-  set          VocabularySet @relation(fields: [setId], references: [id])
-  vocabulary   Vocabulary    @relation(fields: [vocabularyId], references: [id])
-
-  @@id([setId, vocabularyId])
+  set      VocabularySet          @relation(fields: [setId], references: [id], onDelete: Cascade)
+  progress UserVocabularyProgress[]
 }
 
 model UserVocabularyProgress {
@@ -94,20 +75,19 @@ model UserVocabularyProgress {
   intervalDays    Int      @default(0)
   dueDate         DateTime @map("due_date")
   repetitions     Int      @default(0)
-  stage           Int      @default(0)
+  stage           STAGE    @default(NEW)
 
   totalReviews    Int      @default(0)
   correctReviews  Int      @default(0)
   lastReviewResult Boolean?
 
-  firstReviewedAt DateTime? @map("first_reviewed_at")
-  lastReviewedAt  DateTime? @map("last_reviewed_at")
+  learnedAt       DateTime? @map("learned_at")
 
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
   user            User       @relation(fields: [userId], references: [id])
-  vocabulary      Vocabulary @relation(fields: [vocabularyId], references: [id])
+  vocabulary      Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
 
   @@id([userId, vocabularyId])
   @@index([userId, dueDate], name: "idx_user_due")
@@ -134,3 +114,4 @@ model UserStreak {
 
   user            User     @relation(fields: [userId], references: [id])
 }
+
