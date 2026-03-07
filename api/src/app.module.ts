@@ -6,6 +6,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
 import { VocabulariesModule } from './modules/vocabularies/vocabularies.module.js';
 import { LearnVocabulariesModule } from './modules/learn-vocabularies/learn-vocabularies.module.js';
+import { UploadModule } from './modules/upload/upload.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { LearnVocabulariesModule } from './modules/learn-vocabularies/learn-voca
     PrismaModule,
     VocabulariesModule,
     LearnVocabulariesModule,
+    UploadModule,
   ],
 
   providers: [PrismaService],
