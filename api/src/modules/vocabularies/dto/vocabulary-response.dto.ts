@@ -27,6 +27,18 @@ export class VocabularyDto {
 
   @ApiProperty()
   createdAt!: Date;
+
+  constructor(partial: any) {
+    this.id = partial.id;
+    this.word = partial.word;
+    this.meaning = partial.meaning;
+    this.partOfSpeech = partial.partOfSpeech;
+    this.pronunciation = partial.pronunciation;
+    this.exampleSentence = partial.exampleSentence;
+    this.meaningExample = partial.meaningExample;
+    this.difficulty = partial.difficulty;
+    this.createdAt = partial.createdAt;
+  }
 }
 
 export class VocabularySetBaseDto {
@@ -39,12 +51,6 @@ export class VocabularySetBaseDto {
   @ApiPropertyOptional({ example: 'Từ vựng TOEIC thông dụng nhất' })
   description?: string | null;
 
-  @ApiProperty({ example: 'en' })
-  language!: string;
-
-  @ApiProperty({ example: false })
-  isPublic!: boolean;
-
   @ApiProperty({ example: 10, description: 'Số lượng từ trong bộ' })
   totalVocabularies!: number;
 
@@ -53,9 +59,23 @@ export class VocabularySetBaseDto {
 
   @ApiProperty()
   updatedAt!: Date;
+
+  constructor(data: any) {
+    this.id = data.id;
+    this.name = data.name;
+    this.description = data.description;
+    this.totalVocabularies = data.totalVocabularies;
+    this.createdAt = data.createdAt;
+    this.updatedAt = data.updatedAt;
+  }
 }
 
 export class VocabularySetDetailDto extends VocabularySetBaseDto {
   @ApiProperty({ type: [VocabularyDto] })
   vocabularies!: VocabularyDto[];
+
+  constructor(data: any) {
+    super(data);
+    this.vocabularies = data.vocabularies.map((v: any) => new VocabularyDto(v));
+  }
 }

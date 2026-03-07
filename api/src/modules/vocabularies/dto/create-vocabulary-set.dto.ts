@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
-  IsBoolean,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -25,18 +24,24 @@ export class CreateVocabularyDto {
   @ApiProperty({ example: 'bỏ rơi, từ bỏ', description: 'Nghĩa của từ' })
   @IsNotEmpty({ message: 'Nghĩa không được để trống' })
   @IsString({ message: 'Nghĩa phải là một chuỗi' })
-  @MaxLength(200, { message: 'Nghĩa không được vượt quá 100 ký tự' })
+  @MaxLength(100, { message: 'Nghĩa không được vượt quá 100 ký tự' })
   meaning!: string;
 
   @ApiPropertyOptional({
     example: 'verb',
     description: 'Từ loại (noun, verb, adjective, ...)',
   })
-  @IsString()
+  @IsNotEmpty({ message: 'Từ loại không được để trống' })
+  @IsString({
+    message: 'Từ loại phải là một chuỗi',
+  })
   partOfSpeech!: string;
 
   @ApiPropertyOptional({ example: '/əˈbændən/', description: 'Phiên âm IPA' })
-  @IsString()
+  @IsNotEmpty({ message: 'Phiên âm không được để trống' })
+  @IsString({
+    message: 'Phiên âm phải là một chuỗi',
+  })
   pronunciation!: string;
 
   @ApiPropertyOptional({
@@ -44,7 +49,9 @@ export class CreateVocabularyDto {
     description: 'Câu ví dụ tiếng Anh',
   })
   @IsOptional()
-  @IsString()
+  @IsString({
+    message: 'Câu ví dụ phải là một chuỗi',
+  })
   exampleSentence?: string;
 
   @ApiPropertyOptional({
@@ -52,7 +59,9 @@ export class CreateVocabularyDto {
     description: 'Nghĩa của câu ví dụ',
   })
   @IsOptional()
-  @IsString()
+  @IsString({
+    message: 'Nghĩa của câu ví dụ phải là một chuỗi',
+  })
   meaningExample?: string;
 
   @ApiProperty({
@@ -82,23 +91,6 @@ export class CreateVocabularySetDto {
   @IsString()
   description?: string;
 
-  @ApiPropertyOptional({
-    example: 'en',
-    description: 'Ngôn ngữ của bộ từ vựng (mã ISO 639-1)',
-  })
-  @IsOptional()
-  @IsString()
-  language: string = 'en';
-
-  @ApiPropertyOptional({
-    example: false,
-    description: 'Bộ từ vựng có công khai không',
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean({ message: 'isPublic phải là giá trị boolean' })
-  isPublic?: boolean = false;
-
   @ApiProperty({
     type: [CreateVocabularyDto],
     description: 'Danh sách từ vựng trong bộ',
@@ -107,4 +99,27 @@ export class CreateVocabularySetDto {
   @ValidateNested({ each: true })
   @Type(() => CreateVocabularyDto)
   vocabularies!: CreateVocabularyDto[];
+}
+
+export class UpdateVocabularyDto extends CreateVocabularyDto {
+  @ApiPropertyOptional({
+    example: 1,
+    description:
+      'ID từ vựng hiện có - có thì cập nhật tại chỗ, không có thì tạo mới',
+  })
+  @IsOptional()
+  @IsInt()
+  id?: number;
+}
+
+export class UpdateVocabularySetDto extends CreateVocabularySetDto {
+  @ApiProperty({
+    type: [UpdateVocabularyDto],
+    description:
+      'Danh sách từ vựng (từ có id sẽ được cập nhật, không có id sẽ tạo mới, từ bị bỏ sẽ bị xóa)',
+  })
+  @IsArray({ message: 'vocabularies phải là một mảng' })
+  @ValidateNested({ each: true })
+  @Type(() => UpdateVocabularyDto)
+  declare vocabularies: UpdateVocabularyDto[];
 }
