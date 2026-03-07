@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const vocabularyItemSchema = z.object({
+  id: z.number().int().positive().optional(),
   word: z
     .string()
     .min(1, "Từ vựng không được để trống")
@@ -8,7 +9,7 @@ export const vocabularyItemSchema = z.object({
   meaning: z
     .string()
     .min(1, "Nghĩa không được để trống")
-    .max(200, "Tối đa 100 ký tự"),
+    .max(100, "Tối đa 100 ký tự"),
   partOfSpeech: z.string(),
   pronunciation: z.string(),
   exampleSentence: z.string().optional(),
@@ -22,8 +23,6 @@ export const createVocabularySetSchema = z.object({
     .min(1, "Tên bộ từ không được để trống")
     .max(200, "Tối đa 200 ký tự"),
   description: z.string().max(500, "Tối đa 500 ký tự").optional(),
-  language: z.string().min(1, "Ngôn ngữ không được để trống"),
-  isPublic: z.boolean(),
   vocabularies: z.array(vocabularyItemSchema).min(1, "Cần ít nhất 1 từ vựng"),
 });
 

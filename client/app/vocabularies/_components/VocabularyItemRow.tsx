@@ -123,7 +123,7 @@ export function VocabularyItemRow({
             Phiên âm <span className="text-destructive">*</span>
           </label>
           <Input
-            placeholder="/əˈbændən/"
+            placeholder="/ə'bændən/"
             {...register(`vocabularies.${index}.pronunciation`)}
           />
         </div>

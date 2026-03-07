@@ -3,6 +3,7 @@ import { http } from "@/lib/http";
 import { IPaginatedResponse, IPaginationQuery } from "@/types/pagination";
 import {
   ICreateVocabularySetPayload,
+  IUpdateVocabularySetPayload,
   IVocabularySet,
   IVocabularySetDetail,
 } from "@/types/vocabularies";
@@ -11,26 +12,14 @@ const BASE = "/vocabularies";
 
 export const vocabularySetKeys = {
   all: ["vocabulary-sets"] as const,
-  public: (query?: IPaginationQuery) =>
-    [...vocabularySetKeys.all, "public", query] as const,
   mine: (query?: IPaginationQuery) =>
     [...vocabularySetKeys.all, "mine", query] as const,
-  saved: (query?: IPaginationQuery) =>
-    [...vocabularySetKeys.all, "saved", query] as const,
   detail: (id: number) => [...vocabularySetKeys.all, "detail", id] as const,
 };
 
 const vocabularySetApi = {
-  getPublicSets: (query?: IPaginationQuery) =>
-    http.get<IPaginatedResponse<IVocabularySet>>(BASE, { params: query }),
-
   getMySets: (query?: IPaginationQuery) =>
     http.get<IPaginatedResponse<IVocabularySet>>(`${BASE}/my`, {
-      params: query,
-    }),
-
-  getSavedSets: (query?: IPaginationQuery) =>
-    http.get<IPaginatedResponse<IVocabularySet>>(`${BASE}/saved`, {
       params: query,
     }),
 
@@ -41,24 +30,24 @@ const vocabularySetApi = {
       showToast: true,
       successMessage: "Tạo bộ từ vựng thành công",
     }),
-};
 
-export const usePublicVocabularySets = (query?: IPaginationQuery) =>
-  useQuery({
-    queryKey: vocabularySetKeys.public(query),
-    queryFn: () => vocabularySetApi.getPublicSets(query),
-  });
+  updateSet: (id: number, payload: IUpdateVocabularySetPayload) =>
+    http.patch<IVocabularySet>(`${BASE}/${id}`, payload, {
+      showToast: true,
+      successMessage: "Cập nhật bộ từ vựng thành công",
+    }),
+
+  deleteSet: (id: number) =>
+    http.delete(`${BASE}/${id}`, {
+      showToast: true,
+      successMessage: "Đã xóa bộ từ vựng",
+    }),
+};
 
 export const useMyVocabularySets = (query?: IPaginationQuery) =>
   useQuery({
     queryKey: vocabularySetKeys.mine(query),
     queryFn: () => vocabularySetApi.getMySets(query),
-  });
-
-export const useSavedVocabularySets = (query?: IPaginationQuery) =>
-  useQuery({
-    queryKey: vocabularySetKeys.saved(query),
-    queryFn: () => vocabularySetApi.getSavedSets(query),
   });
 
 export const useVocabularySetDetail = (id: number) =>
@@ -73,6 +62,27 @@ export const useCreateVocabularySet = () => {
   return useMutation({
     mutationFn: (payload: ICreateVocabularySetPayload) =>
       vocabularySetApi.createSet(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: vocabularySetKeys.all });
+    },
+  });
+};
+
+export const useUpdateVocabularySet = (id: number) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: IUpdateVocabularySetPayload) =>
+      vocabularySetApi.updateSet(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: vocabularySetKeys.all });
+    },
+  });
+};
+
+export const useDeleteVocabularySet = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => vocabularySetApi.deleteSet(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: vocabularySetKeys.all });
     },

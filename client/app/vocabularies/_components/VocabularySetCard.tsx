@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Globe, Lock, Layers } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { BookOpen, Layers } from "lucide-react";
 import { IVocabularySet } from "@/types/vocabularies";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -47,13 +46,6 @@ export function VocabularySetCard({ set }: VocabularySetCardProps) {
           <div className={cn("rounded-lg p-2", ICON_BG[idx])}>
             <Layers className="h-5 w-5" />
           </div>
-          <span className="mt-0.5 text-muted-foreground">
-            {set.isPublic ? (
-              <Globe className="h-4 w-4" />
-            ) : (
-              <Lock className="h-4 w-4" />
-            )}
-          </span>
         </div>
 
         <div className="flex-1">
@@ -67,19 +59,11 @@ export function VocabularySetCard({ set }: VocabularySetCardProps) {
           )}
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs font-medium">
-              {set.totalVocabularies} từ
-            </span>
-          </div>
-          <Badge
-            variant="secondary"
-            className="h-5 px-1.5 text-[10px] uppercase tracking-wide"
-          >
-            {set.language}
-          </Badge>
+        <div className="mt-4 flex items-center gap-1.5">
+          <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-xs font-medium">
+            {set.totalVocabularies} từ
+          </span>
         </div>
         <p className="mt-1.5 text-right text-[10px] text-muted-foreground/60">
           {formatDate(set.createdAt)}

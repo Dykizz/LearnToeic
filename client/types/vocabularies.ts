@@ -15,8 +15,6 @@ export interface IVocabularySet {
   id: number;
   name: string;
   description?: string | null;
-  language: string;
-  isPublic: boolean;
   totalVocabularies: number;
   createdAt: string;
   updatedAt: string;
@@ -37,10 +35,18 @@ export interface ICreateVocabularyPayload {
   difficulty: number;
 }
 
+export interface IUpdateVocabularyPayload extends ICreateVocabularyPayload {
+  id?: number;
+}
+
 export interface ICreateVocabularySetPayload {
   name: string;
   description?: string;
-  language: string;
-  isPublic?: boolean;
   vocabularies: ICreateVocabularyPayload[];
+}
+
+export interface IUpdateVocabularySetPayload {
+  name: string;
+  description?: string;
+  vocabularies: IUpdateVocabularyPayload[];
 }
