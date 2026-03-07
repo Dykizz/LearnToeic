@@ -5,6 +5,7 @@ import { PrismaService } from './modules/prisma/prisma.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
 import { VocabulariesModule } from './modules/vocabularies/vocabularies.module.js';
+import { LearnVocabulariesModule } from './modules/learn-vocabularies/learn-vocabularies.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { VocabulariesModule } from './modules/vocabularies/vocabularies.module.j
     AuthModule,
     PrismaModule,
     VocabulariesModule,
+    LearnVocabulariesModule,
   ],
 
   providers: [PrismaService],
