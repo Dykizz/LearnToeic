@@ -16,15 +16,11 @@ import { SetRefreshTokenInterceptor } from '../../common/interceptors/setRefresh
 import { Public } from '../../common/decorators/public.decorator.js';
 import { Cookies } from '../../common/decorators/cookies.decorator.js';
 import type { IJwtPayload } from './interfaces/jwt-payload.interface.js';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthResponseDto } from './dto/auth-response.dto.js';
 import type { Response } from 'express';
 import { setRefreshTokenCookie } from '../../common/helpers/cookie.helper.js';
+import { ApiBaseResponse } from '../../common/decorators/api-base-response.decorator.js';
 
 @ApiTags('AUTH')
 @Controller('auth')
@@ -59,10 +55,9 @@ export class AuthController {
   @Public()
   @Post('refresh')
   @ApiOperation({ summary: 'Làm mới token bằng refresh token' })
-  @ApiResponse({
+  @ApiBaseResponse(AuthResponseDto, {
     status: 201,
     description: 'Làm mới token thành công',
-    type: AuthResponseDto,
   })
   @UseInterceptors(SetRefreshTokenInterceptor)
   @ResponseMessage('Làm mới token thành công')
@@ -73,7 +68,7 @@ export class AuthController {
   @Post('logout')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Đăng xuất người dùng' })
-  @ApiResponse({
+  @ApiBaseResponse(AuthResponseDto, {
     status: 201,
     description: 'Đăng xuất thành công',
   })
