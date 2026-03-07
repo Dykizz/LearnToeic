@@ -1,24 +1,16 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { IVocabulary } from "@/types/vocabularies";
-import { cn } from "@/lib/utils";
-import { speakByLang } from "@/lib/tts";
+import QuizCard from "@/components/common/QuizCard";
+import { shuffle } from "@/lib/utils";
 
 interface QuizModeProps {
   vocabularies: IVocabulary[];
-  language: string;
-  onNext?: (completedCount: number) => void;
-  onComplete: (correct: number, total: number) => void;
-}
-
-function shuffle<T>(arr: T[]): T[] {
-  return [...arr].sort(() => Math.random() - 0.5);
+  onAnswer: (isCorrect: boolean) => void;
 }
 
 function buildOptions(correct: IVocabulary, all: IVocabulary[]): IVocabulary[] {
@@ -33,17 +25,9 @@ function buildDirections(length: number): boolean[] {
 
 const AUTO_NEXT_DELAY = 700; // ms
 
-export function QuizMode({
-  vocabularies,
-  language,
-  onNext,
-  onComplete,
-}: QuizModeProps) {
+export function QuizMode({ vocabularies, onAnswer }: QuizModeProps) {
   const [index, setIndex] = useState(0);
-  const [selectedEntry, setSelectedEntry] = useState<{
-    idx: number;
-    optId: number;
-  } | null>(null);
+
   const [correct, setCorrect] = useState(0);
   const [autoNext, setAutoNext] = useState(false);
   const [directions] = useState<boolean[]>(() =>
@@ -51,7 +35,7 @@ export function QuizMode({
   );
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleNextRef = useRef<() => void>(() => {});
-
+  const [selectedOptId, setSelectedOptId] = useState<number | null>(null);
   const total = vocabularies.length;
   const vocab = vocabularies[index];
   const isLastQuestion = index + 1 >= total;
@@ -63,8 +47,6 @@ export function QuizMode({
     [index, vocab.id],
   );
 
-  const selected = selectedEntry?.idx === index ? selectedEntry.optId : null;
-
   useEffect(
     () => () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -72,35 +54,32 @@ export function QuizMode({
     [],
   );
 
-  const advance = (newCorrect: number) => {
-    if (isLastQuestion) {
-      onNext?.(total);
-      onComplete(newCorrect, total);
-    } else {
-      onNext?.(index + 1);
+  const advance = () => {
+    if (!isLastQuestion) {
       setIndex((i) => i + 1);
+      setSelectedOptId(null);
     }
+    setSelectedOptId(null);
   };
 
   const handleSelect = (optId: number) => {
-    if (selected !== null) return;
-    setSelectedEntry({ idx: index, optId });
+    setSelectedOptId(optId);
+    onAnswer(optId === vocab.id);
     const isCorrectAnswer = optId === vocab.id;
+
     const newCorrect = isCorrectAnswer ? correct + 1 : correct;
     if (isCorrectAnswer) setCorrect(newCorrect);
 
     // Auto-next chỉ khi trả lời đúng
     if (autoNext && isCorrectAnswer) {
-      timerRef.current = setTimeout(() => advance(newCorrect), AUTO_NEXT_DELAY);
+      timerRef.current = setTimeout(() => advance(), AUTO_NEXT_DELAY);
     }
   };
 
   const handleNext = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    advance(correct);
+    advance();
   };
-
-  const answered = selected !== null;
 
   useEffect(() => {
     handleNextRef.current = handleNext;
@@ -108,21 +87,14 @@ export function QuizMode({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "Space" && !e.ctrlKey && answered) {
+      if (e.code === "Space" && !e.ctrlKey && selectedOptId !== null) {
         e.preventDefault();
         handleNextRef.current();
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [answered]);
-
-  const questionLabel = reversed
-    ? "Từ nào có nghĩa là?"
-    : "Nghĩa của từ là gì?";
-  const questionText = reversed ? vocab.meaning : vocab.word;
-  const questionSub = reversed ? null : vocab.pronunciation;
-  const questionNote = reversed ? null : vocab.partOfSpeech;
+  }, [selectedOptId]);
 
   return (
     <div className="space-y-6">
@@ -140,67 +112,15 @@ export function QuizMode({
         />
       </div>
 
-      <Card>
-        <CardContent className="flex flex-col items-center gap-2 py-8 px-6 text-center">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-            {questionLabel}
-          </p>
-          <div className="flex items-center justify-center">
-            <p className="text-3xl font-bold">{questionText}</p>
-            {!reversed && (
-              <button
-                onClick={() => speakByLang(vocab.word, language)}
-                className="rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                aria-label="Phát âm"
-              >
-                <Volume2 className="h-5 w-5" />
-              </button>
-            )}
-          </div>
+      <QuizCard
+        vocab={vocab}
+        isQuestionMeaning={reversed}
+        options={options}
+        selectedOpt={selectedOptId}
+        onSelectOption={handleSelect}
+      />
 
-          {questionSub && (
-            <p className="text-sm text-muted-foreground">{questionSub}</p>
-          )}
-          {questionNote && (
-            <p className="text-xs italic text-muted-foreground/70">
-              {questionNote}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {options.map((opt) => {
-          const isSelected = selected === opt.id;
-          const isAnswer = opt.id === vocab.id;
-          // Hiển thị từ EN khi reversed, nghĩa VI khi thường
-          const optionText = reversed ? opt.word : opt.meaning;
-          return (
-            <button
-              key={opt.id}
-              onClick={() => handleSelect(opt.id)}
-              disabled={answered}
-              className={cn(
-                "w-full rounded-lg border px-4 py-3 text-left text-sm font-medium transition-all",
-                !answered &&
-                  "hover:border-primary/40 hover:bg-primary/5 cursor-pointer",
-                answered &&
-                  isAnswer &&
-                  "border-success bg-success/10 text-success",
-                answered &&
-                  isSelected &&
-                  !isAnswer &&
-                  "border-destructive bg-destructive/10 text-destructive",
-                answered && !isSelected && !isAnswer && "opacity-50",
-              )}
-            >
-              <span className="line-clamp-2">{optionText}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {answered && (
+      {selectedOptId != null && (
         <div className="flex flex-col items-center gap-3">
           <Button onClick={handleNext} className="w-full sm:w-48">
             {isLastQuestion ? "Xem kết quả" : "Câu tiếp theo"}

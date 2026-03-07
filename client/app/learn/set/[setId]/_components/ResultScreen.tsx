@@ -1,7 +1,6 @@
 import { useRouter } from "next/navigation";
 import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { LearnMode } from "./LearnHeader";
 
@@ -37,16 +36,16 @@ export function ResultScreen({
         </h2>
       </div>
 
-      {/* Score card */}
-      {mode !== "flashcard" && (
-        <Card className="w-full max-w-xs">
-          <CardContent className="flex flex-col items-center gap-1 py-6">
-            <span className="text-5xl font-bold">{percent}%</span>
-            <span className="text-sm text-muted-foreground">
-              {correct}/{total} câu đúng
-            </span>
-          </CardContent>
-        </Card>
+      {mode === "type" && (
+        <p className="text-muted-foreground text-sm">
+          Bạn đã hoàn thành đúng {total} từ vựng
+        </p>
+      )}
+
+      {mode == "quiz" && (
+        <p className="text-muted-foreground text-sm">
+          Bạn đã hoàn thành đúng {correct}/{total} câu
+        </p>
       )}
 
       {mode === "flashcard" && (
@@ -56,12 +55,10 @@ export function ResultScreen({
       )}
 
       <div className="flex flex-col gap-3 w-full max-w-xs">
-        <Button
-          onClick={() => router.push(`/learn?setId=${setId}&mode=${mode}`)}
-          variant="default"
-          className="w-full"
-        >
-          Học lại
+        <Button asChild variant="default" className="w-full">
+          <a href={`/learn/set/${setId}?mode=${mode}`} className="w-full">
+            Học lại
+          </a>
         </Button>
         <Button
           onClick={() => router.push(`/vocabularies/${setId}`)}

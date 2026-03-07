@@ -52,21 +52,15 @@ export const LANG_CODE_MAP: Record<string, string> = {
   bn: "bn-BD",
 };
 
-/** Kiểm tra trình duyệt có hỗ trợ Web Speech API không */
 export function isSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
-/** Dừng ngay câu đang phát (nếu có) */
 export function cancel(): void {
   if (!isSupported()) return;
   window.speechSynthesis.cancel();
 }
 
-/**
- * Phát văn bản thành giọng nói.
- * Tự động cancel câu đang chạy trước khi phát câu mới.
- */
 export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!isSupported()) {
@@ -86,7 +80,8 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
     utt.onend = () => resolve();
     utt.onerror = (e) => {
       // "interrupted" xảy ra khi cancel() được gọi — không cần báo lỗi
-      if (e.error === "interrupted") {
+      // "not-allowed" xảy ra khi trình duyệt chặn autoplay (chưa có user gesture)
+      if (e.error === "interrupted" || e.error === "not-allowed") {
         resolve();
       } else {
         reject(new Error(`SpeechSynthesisError: ${e.error}`));
@@ -97,11 +92,6 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
   });
 }
 
-/**
- * Phát theo language code ngắn của app (vd: "en", "ja", "ko", "zh", "fr").
- * Tự động resolve BCP-47 tag qua LANG_CODE_MAP.
- * Nếu không tìm thấy, fallback về chính chuỗi đó (có thể đã là BCP-47).
- */
 export function speakByLang(
   text: string,
   langCode: string,
@@ -115,27 +105,5 @@ export function speakByLang(
 export const speakEnglish = (text: string, rate = 0.9) =>
   speak(text, { lang: "en-US", rate });
 
-/** Phát tiếng Anh Anh */
-export const speakBritish = (text: string, rate = 0.9) =>
-  speak(text, { lang: "en-GB", rate });
-
 /** Phát tiếng Việt */
 export const speakVietnamese = (text: string) => speak(text, { lang: "vi-VN" });
-
-/** Phát tiếng Nhật */
-export const speakJapanese = (text: string) => speak(text, { lang: "ja-JP" });
-
-/** Phát tiếng Hàn */
-export const speakKorean = (text: string) => speak(text, { lang: "ko-KR" });
-
-/** Phát tiếng Trung (giản thể) */
-export const speakChinese = (text: string) => speak(text, { lang: "zh-CN" });
-
-/** Phát tiếng Pháp */
-export const speakFrench = (text: string) => speak(text, { lang: "fr-FR" });
-
-/** Phát tiếng Đức */
-export const speakGerman = (text: string) => speak(text, { lang: "de-DE" });
-
-/** Phát tiếng Tây Ban Nha */
-export const speakSpanish = (text: string) => speak(text, { lang: "es-ES" });

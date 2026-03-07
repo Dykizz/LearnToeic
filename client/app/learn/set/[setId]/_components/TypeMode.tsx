@@ -13,8 +13,7 @@ const AUTO_NEXT_DELAY = 700; // ms
 
 interface TypeModeProps {
   vocabularies: IVocabulary[];
-  onNext?: (completedCount: number) => void;
-  onComplete: (correct: number, total: number) => void;
+  onAnswer: (isCorrect: boolean) => void;
 }
 
 function normChar(c: string) {
@@ -249,7 +248,7 @@ function LetterInput({ vocab, autoNext, onAdvance }: LetterInputProps) {
   );
 }
 
-export function TypeMode({ vocabularies, onNext, onComplete }: TypeModeProps) {
+export function TypeMode({ vocabularies, onAnswer }: TypeModeProps) {
   const [index, setIndex] = useState(0);
   const [autoNext, setAutoNext] = useState(false);
   const correctRef = useRef(0);
@@ -257,12 +256,12 @@ export function TypeMode({ vocabularies, onNext, onComplete }: TypeModeProps) {
   const vocab = vocabularies[index];
 
   const handleAdvance = (wasCorrect: boolean) => {
-    if (wasCorrect) correctRef.current += 1;
+    if (wasCorrect) {
+      correctRef.current += 1;
+      onAnswer(true);
+    }
     if (index + 1 >= total) {
-      onNext?.(total);
-      onComplete(correctRef.current, total);
     } else {
-      onNext?.(index + 1);
       setIndex((i) => i + 1);
     }
   };

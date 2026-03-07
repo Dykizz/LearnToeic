@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useVocabularySetDetail } from "@/services/vocabularies";
@@ -21,22 +21,11 @@ export default function LearnPage() {
     rawMode === "quiz" || rawMode === "type" ? rawMode : "flashcard";
 
   const { data: set, isLoading, isError } = useVocabularySetDetail(setId);
+  const [totalAns, setTotanAns] = useState(0);
 
-  const [current, setCurrent] = useState(0);
-  const [done, setDone] = useState(false);
-  const [score, setScore] = useState({ correct: 0, total: 0 });
-
-  useEffect(() => {
-    setCurrent(0);
-    setDone(false);
-    setScore({ correct: 0, total: 0 });
-  }, [setId, mode]);
-
-  const handleComplete = (correct = 0, total = 0) => {
-    setScore({ correct, total });
-    setDone(true);
-  };
-
+  const [totalComplete, setTotalComplete] = useState(0);
+  const done =
+    totalComplete > 0 && set && totalComplete >= set.vocabularies.length;
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -81,12 +70,18 @@ export default function LearnPage() {
   const vocabs = set.vocabularies;
   const total = vocabs.length;
 
+  const handleAnswer = (isCorrect: boolean) => {
+    if (isCorrect) {
+      setTotalComplete((c) => c + 1);
+    }
+    setTotanAns((c) => c + 1);
+  };
   return (
     <div className="min-h-screen bg-background">
       <LearnHeader
         mode={mode}
         setName={set.name}
-        current={done ? total : current}
+        current={totalComplete}
         total={total}
         onBack={() => router.push(`/vocabularies/${setId}`)}
       />
@@ -95,30 +90,22 @@ export default function LearnPage() {
         {done ? (
           <ResultScreen
             mode={mode}
-            correct={score.correct}
-            total={score.total || total}
+            correct={set.totalVocabularies}
+            total={totalAns}
             setId={setId}
           />
         ) : mode === "flashcard" ? (
           <FlashcardMode
             vocabularies={vocabs}
-            language={set.language}
-            onNext={(n) => setCurrent(n)}
-            onComplete={() => handleComplete(0, total)}
+            onComplete={() => handleAnswer(true)}
           />
         ) : mode === "quiz" ? (
           <QuizMode
             vocabularies={vocabs}
-            language={set.language}
-            onNext={(n) => setCurrent(n)}
-            onComplete={(correct, total) => handleComplete(correct, total)}
+            onAnswer={handleAnswer}
           />
         ) : (
-          <TypeMode
-            vocabularies={vocabs}
-            onNext={(n) => setCurrent(n)}
-            onComplete={(correct, total) => handleComplete(correct, total)}
-          />
+          <TypeMode vocabularies={vocabs} onAnswer={handleAnswer} />
         )}
       </div>
     </div>

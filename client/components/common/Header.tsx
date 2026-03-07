@@ -18,7 +18,7 @@ import { authService } from "@/services/auth";
 
 const NAV_LINKS = [
   { href: "/", label: "Trang chủ" },
-  { href: "/vocabularies", label: "Từ vựng" },
+  { href: "/learn", label: "Từ vựng" },
   { href: "/practice", label: "Luyện tập" },
   { href: "/tests", label: "Đề thi" },
 ];
