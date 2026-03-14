@@ -18,6 +18,36 @@ enum STAGE {
   MASTERED
 }
 
+enum TestType {
+  FULL_TEST
+  PRACTICE
+}
+
+enum TestSkill {
+  LR
+  SW
+  MIXED
+}
+
+enum PartSkill {
+  LISTENING
+  READING
+  SPEAKING
+  WRITING
+}
+
+enum MediaType {
+  AUDIO
+  IMAGE
+  PASSAGE
+}
+
+enum ResponseType {
+  AUDIO
+  TEXT
+}
+
+
 model User {
   id              Int       @id @default(autoincrement())
   googleId        String    @unique @map("google_id")
@@ -35,6 +65,7 @@ model User {
   progress        UserVocabularyProgress[]
   settings        UserSettings?
   streak          UserStreak?
+  uploads         UploadedMedia[]
 }
 
 model VocabularySet {
@@ -115,3 +146,122 @@ model UserStreak {
   user            User     @relation(fields: [userId], references: [id])
 }
 
+
+model UploadedMedia {
+  id           Int       @id @default(autoincrement())
+  uploaderId   Int?      @map("uploader_id")
+  mediaType    MediaType @map("media_type")
+  url          String                              // Cloudinary secure URL
+  publicId     String    @map("public_id")         // Cloudinary public_id (để xóa)
+  originalName String?   @map("original_name")
+  mimeType     String?   @map("mime_type")
+  sizeBytes    Int?      @map("size_bytes")
+
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  uploader     User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+
+  @@index([uploaderId])
+}
+
+model Test {
+  id          Int       @id @default(autoincrement())
+  title       String
+  source      String?                  // 'ETS', 'self_made', ...
+  slug        String    @unique
+  type        TestType
+  skill       TestSkill
+  description String?
+  isPublished Boolean   @default(false) @map("is_published")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  parts       TestPart[]
+}
+
+model TestPart {
+  id          Int       @id @default(autoincrement())
+  testId      Int       @map("test_id")
+  partNumber  Int       @map("part_number")            // 1~7 (LR), 1~5 (S), 1~2 (W)
+  skill                PartSkill
+  title                String?
+  instructions         String?
+  instructionAudioUrl  String?  @map("instruction_audio_url")
+  ordering             Int
+
+  test        Test              @relation(fields: [testId], references: [id], onDelete: Cascade)
+  groups      QuestionGroup[]
+
+  @@index([testId])
+}
+
+model QuestionGroup {
+  id          Int     @id @default(autoincrement())
+  partId      Int     @map("part_id")
+  ordering    Int
+  contextNote String? @map("context_note")
+  transcript  String?                              // Script audio (Listening)
+  translation String?                              // Bản dịch tiếng Việt
+
+  part        TestPart       @relation(fields: [partId], references: [id], onDelete: Cascade)
+  media       GroupMedia[]
+  questions   Question[]
+  swQuestions SwQuestion[]
+  
+
+  @@index([partId])
+}
+
+model GroupMedia {
+  id        Int       @id @default(autoincrement())
+  groupId   Int       @map("group_id")
+  mediaType MediaType @map("media_type")
+  url       String?                              // audio & image → cloudinary URL
+  content   String?                              // passage → text trực tiếp
+  title     String?
+  ordering  Int
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  group QuestionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}
+
+// L&R — auto-graded
+model Question {
+  id            Int     @id @default(autoincrement())
+  groupId       Int     @map("group_id")
+  ordering      Int
+  questionText  String? @map("question_text")   // NULL được (VD: Part 1 chỉ xem ảnh)
+  optionA       String? @map("option_a")
+  optionB       String? @map("option_b")
+  optionC       String? @map("option_c")
+  optionD       String? @map("option_d")
+  correctAnswer String? @map("correct_answer")  // 'A' | 'B' | 'C' | 'D'
+  questionTranslation String? @map("question_translation")
+  explanation   String?
+
+  group QuestionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}
+
+// S&W — AI-scored
+model SwQuestion {
+  id            Int          @id @default(autoincrement())
+  groupId       Int          @map("group_id")
+  ordering      Int
+  questionText  String?      @map("question_text")
+  audioUrl      String?      @map("audio_url")       // ← thêm duy nhất cái này
+  keyword1      String?
+  keyword2      String?
+  prepTime      Int?         @map("prep_time")
+  responseTime  Int?         @map("response_time")
+  responseType  ResponseType @map("response_type")
+  sampleAnswerText  String?  @map("sample_answer_text")
+  sampleAnswerImage String?  @map("sample_answer_image")
+
+  group QuestionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}
