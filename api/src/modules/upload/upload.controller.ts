@@ -1,9 +1,12 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Delete,
+  Get,
   Param,
   Post,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -13,17 +16,26 @@ import {
   ApiBody,
   ApiConsumes,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { UploadService } from './upload.service.js';
-import { UploadResult } from './interfaces/storage-provider.interface.js';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import {
   ALLOWED_AUDIO_TYPES,
   ALLOWED_IMAGE_TYPES,
   MAX_AUDIO_SIZE,
   MAX_IMAGE_SIZE,
 } from './config.js';
+import { MediaType } from '../../generated/prisma/client.js';
+import { ConfirmUploadBodyDto } from './dto/upload-request.dto.js';
+import {
+  ConfirmUploadResponseDto,
+  SignatureResultDto,
+  UploadResultDto,
+} from './dto/upload-response.dto.js';
+import { ApiBaseResponse } from '../../common/decorators/api-base-response.decorator.js';
 
 @ApiTags('Upload')
 @ApiBearerAuth('access-token')
@@ -67,14 +79,19 @@ export class UploadController {
       },
     },
   })
+  @ApiBaseResponse(UploadResultDto, {
+    status: 201,
+    description: 'Kết quả upload ảnh',
+  })
   @ResponseMessage('Upload ảnh thành công')
   async uploadImage(
     @UploadedFile() file: Express.Multer.File,
-  ): Promise<UploadResult> {
+    @CurrentUser('id') userId: number,
+  ) {
     if (!file) {
       throw new BadRequestException('Vui lòng chọn file');
     }
-    return this.uploadService.uploadFile(file, 'learn-toeic');
+    return await this.uploadService.uploadFile(file, MediaType.IMAGE, userId);
   }
 
   @Post('audio')
@@ -108,14 +125,19 @@ export class UploadController {
       },
     },
   })
+  @ApiBaseResponse(UploadResultDto, {
+    status: 201,
+    description: 'Kết quả upload ảnh',
+  })
   @ResponseMessage('Upload audio thành công')
   async uploadAudio(
     @UploadedFile() file: Express.Multer.File,
-  ): Promise<UploadResult> {
+    @CurrentUser('id') userId: number,
+  ) {
     if (!file) {
       throw new BadRequestException('Vui lòng chọn file');
     }
-    return this.uploadService.uploadFile(file, 'learn-toeic/audio');
+    return await this.uploadService.uploadFile(file, MediaType.AUDIO, userId);
   }
 
   @Delete(':publicId')
@@ -126,5 +148,39 @@ export class UploadController {
   @ResponseMessage('Xoá file thành công')
   async deleteFile(@Param('publicId') publicId: string): Promise<void> {
     return this.uploadService.deleteFile(publicId);
+  }
+
+  @Get('signature')
+  @ApiOperation({
+    summary: 'Lấy chữ ký upload',
+    description:
+      'Trả về signature để FE upload trực tiếp lên Cloudinary (không qua BE). ' +
+      'Sau khi upload xong, gọi POST /upload/confirm để lưu record.',
+  })
+  @ApiQuery({ name: 'folder', required: false, example: 'learn-toeic' })
+  @ApiBaseResponse(SignatureResultDto, {
+    description: 'Chữ ký upload',
+  })
+  @ResponseMessage('Lấy chữ ký thành công')
+  async getSignature(@Query('folder') folder?: string) {
+    return await this.uploadService.getSignature(folder);
+  }
+
+  @Post('confirm')
+  @ApiOperation({
+    summary: 'Xác nhận file đã upload lên Cloudinary',
+    description:
+      'Lưu record UploadedMedia sau khi FE upload trực tiếp thành công.',
+  })
+  @ResponseMessage('Xác nhận upload thành công')
+  @ApiBaseResponse(ConfirmUploadResponseDto, {
+    description: 'Record UploadedMedia vừa tạo',
+    status: 201,
+  })
+  async confirmUpload(
+    @Body() body: ConfirmUploadBodyDto,
+    @CurrentUser('id') userId: number,
+  ) {
+    return await this.uploadService.confirmUpload(body, userId);
   }
 }

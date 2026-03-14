@@ -6,28 +6,59 @@ import {
   UploadApiErrorResponse,
 } from 'cloudinary';
 import { Readable } from 'stream';
+import { IStorageProvider } from '../interfaces/storage-provider.interface.js';
 import {
-  IStorageProvider,
-  UploadResult,
-} from '../interfaces/storage-provider.interface.js';
+  SignatureResultDto,
+  UploadResultDto,
+} from '../dto/upload-response.dto.js';
 
 @Injectable()
 export class CloudinaryProvider implements IStorageProvider, OnModuleInit {
   private readonly logger = new Logger(CloudinaryProvider.name);
+  private apiKey!: string;
+  private cloudName!: string;
 
   constructor(private readonly config: ConfigService) {}
 
   onModuleInit() {
+    this.apiKey = this.config.getOrThrow<string>('CLOUDINARY_API_KEY');
+    this.cloudName = this.config.getOrThrow<string>('CLOUDINARY_CLOUD_NAME');
     cloudinary.config({
-      cloud_name: this.config.getOrThrow<string>('CLOUDINARY_CLOUD_NAME'),
-      api_key: this.config.getOrThrow<string>('CLOUDINARY_API_KEY'),
+      cloud_name: this.cloudName,
+      api_key: this.apiKey,
       api_secret: this.config.getOrThrow<string>('CLOUDINARY_API_SECRET'),
       secure: true,
     });
     this.logger.log('Cloudinary configured');
   }
 
-  upload(file: Express.Multer.File, folder = 'uploads'): Promise<UploadResult> {
+  generateSignature(folder = 'uploads'): SignatureResultDto {
+    const ttlSeconds = this.config.get<number>(
+      'UPLOAD_SIGNATURE_TTL_SECONDS',
+      1800,
+    );
+    const timestamp = Math.round(Date.now() / 1000);
+    const expiresAt = timestamp + ttlSeconds;
+    const params = { timestamp, folder };
+    const signature = cloudinary.utils.api_sign_request(
+      params,
+      this.config.getOrThrow<string>('CLOUDINARY_API_SECRET'),
+    );
+    return {
+      signature,
+      timestamp,
+      apiKey: this.apiKey,
+      cloudName: this.cloudName,
+      folder,
+      ttlSeconds,
+      expiresAt: expiresAt * 1000,
+    };
+  }
+
+  upload(
+    file: Express.Multer.File,
+    folder = 'uploads',
+  ): Promise<UploadResultDto> {
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         { folder, resource_type: 'auto' },
