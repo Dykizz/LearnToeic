@@ -1,0 +1,251 @@
+{
+  "title": "TOEIC Speaking & Writing - [Tên đề thi]",
+  "source": "ETS 2024",
+  "slug": "",
+  "type": "FULL_TEST",
+  "skill": "SW",
+  "description": "Bài thi TOEIC Speaking & Writing mẫu.",
+  "isPublished": false,
+  "parts": [
+    {
+      "partNumber": 1,
+      "skill": "SPEAKING",
+      "title": "Nói 1 – Đọc to đoạn văn",
+      "ordering": 1,
+      "instructions": "Read the following text aloud. You will have 45 seconds to prepare and 45 seconds to read the text aloud.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "PASSAGE",
+              "title": "S1-passage1",
+              "content": "Good morning, and welcome to the Westfield Community Center. Today's schedule includes a yoga class at nine, a painting workshop at eleven, and a cooking demonstration at two in the afternoon. All activities are free and open to the public. Please sign in at the front desk before participating."
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "SPEAKING",
+              "questionText": "Read the passage aloud.",
+              "responseType": "AUDIO",
+              "sampleAnswer": "(Thí sinh đọc to đoạn văn phía trên)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 2,
+      "skill": "SPEAKING",
+      "title": "Nói 2 – Mô tả hình ảnh",
+      "ordering": 2,
+      "instructions": "Describe the picture in as much detail as possible. You will have 30 seconds to prepare your response. Begin speaking after the beep, and speak for as long as you can, up to 45 seconds.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "IMAGE",
+              "url": "",
+              "title": "S2-photo1.jpg"
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "SPEAKING",
+              "questionText": "Describe the picture in as much detail as possible.",
+              "responseType": "AUDIO",
+              "sampleAnswer": "In this picture, I can see a group of people working together in what appears to be a modern office. A woman in the foreground is pointing at a laptop screen while two colleagues look on attentively. There are documents and coffee cups on the table."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 3,
+      "skill": "SPEAKING",
+      "title": "Nói 3 – Trả lời câu hỏi",
+      "ordering": 3,
+      "instructions": "In this part of the test, you will answer three questions. For each question, begin responding immediately after you hear a beep. No preparation time is provided. You will have 15 seconds to respond to Questions 5 and 6 and 30 seconds to respond to Question 7.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "Topic: Favourite ways to spend leisure time.",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "PASSAGE",
+              "title": "S3-topic1",
+              "content": "Imagine that a market research firm is conducting a survey about leisure activities. You have agreed to participate in a telephone interview about this topic."
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "SPEAKING",
+              "questionText": "What do you usually do in your free time?",
+              "responseType": "AUDIO",
+              "sampleAnswer": "In my free time, I usually enjoy reading books and going for walks in the park near my home."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 4,
+      "skill": "SPEAKING",
+      "title": "Nói 4 – Trả lời dựa trên thông tin",
+      "ordering": 4,
+      "instructions": "In this part of the test, you will answer three questions based on information provided. You will have 30 seconds to read the information before the questions begin. For each question, begin responding immediately. You will have 15 seconds to respond to Questions 8 and 9 and 30 seconds to respond to Question 10.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "Refer to the schedule below to answer the questions.",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "IMAGE",
+              "url": "",
+              "title": "S4-schedule1.png"
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "SPEAKING",
+              "questionText": "What time does the afternoon session start?",
+              "responseType": "AUDIO",
+              "sampleAnswer": "According to the schedule, the afternoon session starts at two o'clock."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 5,
+      "skill": "SPEAKING",
+      "title": "Nói 5 – Trình bày quan điểm",
+      "ordering": 5,
+      "instructions": "In this part of the test, you will give your opinion about a specific topic. Be sure to say as much as you can in the time allowed. You will have 45 seconds to prepare. Then you will have 60 seconds to speak.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "PASSAGE",
+              "title": "S5-topic1",
+              "content": "Some people think that employees are more productive when they work from home. Others believe that working in an office leads to better results. Which opinion do you agree with, and why?"
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "SPEAKING",
+              "questionText": "Give your opinion on the topic above and support it with reasons and examples.",
+              "responseType": "AUDIO",
+              "sampleAnswer": "I believe that working from home can increase productivity because employees save commuting time and can create a comfortable personal workspace. In my experience, fewer office distractions help me focus better on complex tasks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 1,
+      "skill": "WRITING",
+      "title": "Viết 1 – Viết câu mô tả hình",
+      "ordering": 6,
+      "instructions": "In this part of the test, you will write ONE sentence about a picture using the two words or phrases given below the picture. You can change the forms of the words and you can use the words in any order. You will have 8 minutes to complete this part of the test.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "Keywords: conference room / discuss",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "IMAGE",
+              "url": "",
+              "title": "W1-photo1.jpg"
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "WRITING",
+              "questionText": "Write ONE sentence about the picture using the words: conference room / discuss.",
+              "responseType": "TEXT",
+              "sampleAnswer": "Several employees are discussing a new project in a conference room."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 2,
+      "skill": "WRITING",
+      "title": "Viết 2 – Phúc đáp email / văn bản",
+      "ordering": 7,
+      "instructions": "In this part of the test, you will show how well you can write a response to an e-mail. Your response will be scored on the quality of your writing and on how well it addresses all the requests in the e-mail. You will have 10 minutes to read and respond to each e-mail.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "Read the email and write a reply of 100–150 words.",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "IMAGE",
+              "url": "",
+              "title": "W2-email1.png"
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "WRITING",
+              "questionText": "Read the e-mail from your colleague and write a reply. In your reply:\n- Suggest a time and venue for the meeting.\n- Confirm who will attend.\n- Ask about any materials needed.",
+              "responseType": "TEXT",
+              "sampleAnswer": "Dear Mr. Kim,\n\nThank you for your message. I would like to suggest holding the meeting on Thursday at 10 A.M. in conference room B. I will confirm attendance with the marketing and sales teams by tomorrow. Could you let me know if there are any specific documents or presentations we should prepare beforehand?\n\nBest regards,\nAlex"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 3,
+      "skill": "WRITING",
+      "title": "Viết 3 – Viết essay",
+      "ordering": 8,
+      "instructions": "In this part of the test, you will write an essay in response to a question that asks you to state, explain, and support your opinion on an issue. You will have 30 minutes to plan and write your essay. Your response will be judged on the quality of your writing and on how well your response addresses the question. Typically, an effective essay will contain a minimum of 300 words.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "PASSAGE",
+              "title": "W3-prompt1",
+              "content": "Do you agree or disagree with the following statement? Employees should be required to work in the office at least three days per week. Use specific reasons and examples to support your answer."
+            }
+          ],
+          "swQuestions": [
+            {
+              "ordering": 1,
+              "skill": "WRITING",
+              "questionText": "Write an essay expressing your opinion on the statement above. Support your opinion with reasons and examples (minimum 300 words).",
+              "responseType": "TEXT",
+              "sampleAnswer": "In today's rapidly evolving work environment, the debate over remote versus in-office work has become increasingly relevant. I agree that employees should be required to work in the office at least three days per week, and I will support this view with several reasons.\n\nFirst, face-to-face collaboration remains one of the most effective ways to solve complex problems. When team members share a physical space, they can brainstorm spontaneously, read non-verbal cues, and build stronger interpersonal relationships. These dynamics are difficult to replicate through video conferencing alone.\n\nSecond, working in the office helps maintain a clear boundary between professional and personal life. Many remote workers report difficulty 'switching off' when their home doubles as their workplace, leading to burnout over time. Regular office days provide structure that benefits long-term mental health.\n\nFinally, junior employees particularly benefit from in-person mentorship and on-the-job learning opportunities that arise naturally in an office setting. Observing experienced colleagues, asking quick questions, and receiving immediate feedback accelerates professional development in ways that remote work cannot fully replicate.\n\nIn conclusion, while flexibility is valuable, requiring a minimum of three office days per week strikes a healthy balance between the benefits of remote work and the irreplaceable advantages of in-person collaboration."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

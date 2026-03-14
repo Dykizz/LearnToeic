@@ -159,4 +159,12 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Prevent iOS auto-zoom on focus (requires font-size >= 16px on inputs) */
+  @media screen and (max-width: 768px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
 }

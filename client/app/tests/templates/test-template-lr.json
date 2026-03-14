@@ -1,0 +1,249 @@
+{
+  "title": "TOEIC Full Test - [Tên đề thi]",
+  "source": "ETS 2024",
+  "slug": "",
+  "type": "FULL_TEST",
+  "skill": "LR",
+  "description": "Bài thi TOEIC Listening & Reading mẫu.",
+  "isPublished": false,
+  "parts": [
+    {
+      "partNumber": 1,
+      "skill": "LISTENING",
+      "title": "Part 1 – Photographs",
+      "ordering": 1,
+      "instructions": "Look at a picture in your test book and listen to four statements about it. Choose the statement that best describes what you see in the picture.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "AUDIO",
+              "url": "",
+              "title": "P1-Q1.mp3"
+            },
+            {
+              "ordering": 2,
+              "mediaType": "IMAGE",
+              "url": "",
+              "title": "P1-Q1.jpg"
+            }
+          ],
+          "transcript": "Nội dung transcript của audio sẽ được đặt ở đây.",
+          "questions": [
+            {
+              "ordering": 1,
+              "questionText": "",
+              "optionA": "A man is painting a wall in an office.",
+              "optionB": "A woman is sitting at a desk.",
+              "optionC": "Some chairs are stacked in a corner.",
+              "optionD": "A laptop is open on a table.",
+              "correctAnswer": "D",
+              "explanation": "The photo shows an open laptop placed on a table."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 2,
+      "skill": "LISTENING",
+      "title": "Part 2 – Question-Response",
+      "ordering": 2,
+      "instructions": "You will hear a question or statement and three responses spoken in English. Select the best response to the question or statement.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "AUDIO",
+              "url": "",
+              "title": "P2-Q1.mp3"
+            }
+          ],
+          "transcript": "Nội dung transcript của audio sẽ được đặt ở đây.",
+
+          "questions": [
+            {
+              "ordering": 1,
+              "questionText": "When does the next bus to downtown leave?",
+              "optionA": "In about ten minutes.",
+              "optionB": "At the central station.",
+              "optionC": "I usually take the subway.",
+              "correctAnswer": "A",
+              "explanation": "The question asks about time, so 'In about ten minutes' is the correct time-based response."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 3,
+      "skill": "LISTENING",
+      "title": "Part 3 – Short Conversations",
+      "ordering": 3,
+      "instructions": "You will hear some conversations between two or more people. Answer the questions about what the speakers say in each conversation. Select the best response to each question.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "A man and a woman discuss a team meeting.",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "AUDIO",
+              "url": "",
+              "title": "P3-Q1.mp3"
+            }
+          ],
+          "transcript": "Nội dung transcript của audio sẽ được đặt ở đây.",
+
+          "questions": [
+            {
+              "ordering": 1,
+              "questionText": "What are the speakers mainly discussing?",
+              "optionA": "A product launch event",
+              "optionB": "A schedule change for a meeting",
+              "optionC": "A new company policy",
+              "optionD": "An upcoming business trip",
+              "correctAnswer": "B",
+              "explanation": "The man mentions the team meeting has been moved to Thursday, so they are discussing a schedule change."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 4,
+      "skill": "LISTENING",
+      "title": "Part 4 – Short Talks",
+      "ordering": 4,
+      "instructions": "You will hear some short talks given by a single speaker. Answer the questions about what the speaker says in each talk. Select the best response to each question.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "A voicemail message from a hotel guest services team.",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "AUDIO",
+              "url": "",
+              "title": "P4-Q1.mp3"
+            }
+          ],
+          "transcript": "Nội dung transcript của audio sẽ được đặt ở đây.",
+
+          "questions": [
+            {
+              "ordering": 1,
+              "questionText": "Why is the speaker calling?",
+              "optionA": "To confirm a hotel reservation",
+              "optionB": "To inform about a delayed check-in time",
+              "optionC": "To offer an upgraded room at no extra charge",
+              "optionD": "To remind the listener about checkout procedures",
+              "correctAnswer": "C",
+              "explanation": "The speaker mentions that a superior room is available and will be allocated at no additional cost."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 5,
+      "skill": "READING",
+      "title": "Part 5 – Incomplete Sentences",
+      "ordering": 5,
+      "instructions": "A word or phrase is missing in each of the following sentences. Select the best answer to complete the sentence.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "",
+          "media": [],
+          "questions": [
+            {
+              "ordering": 1,
+              "questionText": "The marketing team submitted their quarterly report ------- the deadline.",
+              "optionA": "ahead of",
+              "optionB": "in spite",
+              "optionC": "due to",
+              "optionD": "instead",
+              "correctAnswer": "A",
+              "explanation": "'Ahead of the deadline' is the correct prepositional phrase meaning before the deadline."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 6,
+      "skill": "READING",
+      "title": "Part 6 – Text Completion",
+      "ordering": 6,
+      "instructions": "Read the texts on the following pages. A word, phrase, or sentence is missing in parts of each text. Select the best answer to complete the text.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "An internal memo regarding office renovation.",
+          "transcript": "Nội dung dịch tiếng Việt trong ảnh.",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "IMAGE",
+              "url": "",
+              "title": "P6-passage1.png"
+            }
+          ],
+          "questions": [
+            {
+              "ordering": 1,
+              "questionText": "Please be ------- that the third-floor conference rooms will be unavailable from Monday through Wednesday next week.",
+              "optionA": "advised",
+              "optionB": "advising",
+              "optionC": "advice",
+              "optionD": "advisable",
+              "correctAnswer": "A",
+              "explanation": "'Be advised' is a fixed phrase used in formal memos to inform the reader of something important."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "partNumber": 7,
+      "skill": "READING",
+      "title": "Part 7 – Reading Comprehension",
+      "ordering": 7,
+      "instructions": "In this part you will read a selection of texts. Select the best answer for each question and mark the letter on your answer sheet.",
+      "groups": [
+        {
+          "ordering": 1,
+          "contextNote": "Single passage – An advertisement for a job opening at Greenfield Technologies.",
+          "media": [
+            {
+              "ordering": 1,
+              "mediaType": "IMAGE",
+              "url": "",
+              "title": "P7-passage1.png"
+            }
+          ],
+          "transcript": "Nội dung dịch tiếng Việt trong ảnh.",
+          "questions": [
+            {
+              "ordering": 1,
+              "questionText": "What is one requirement mentioned for the position?",
+              "optionA": "A master's degree in computer science",
+              "optionB": "At least three years of project management experience",
+              "optionC": "Proficiency in two or more foreign languages",
+              "optionD": "Previous work experience in the finance industry",
+              "correctAnswer": "B",
+              "explanation": "The advertisement states that candidates must have a minimum of three years' experience in project management."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
