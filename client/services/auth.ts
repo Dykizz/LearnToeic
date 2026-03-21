@@ -5,7 +5,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const authService = {
   loginWithGoogle: () => {
-    window.location.href = `${API_URL}/auth/google`;
+    const redirectTo = encodeURIComponent(window.location.origin);
+    window.location.href = `${API_URL}/auth/google?redirectTo=${redirectTo}`;
   },
 
   refresh: () => http.post<IAuthResponse>("/auth/refresh"),

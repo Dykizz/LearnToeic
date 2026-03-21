@@ -1,8 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFieldArray, useForm, FormProvider } from "react-hook-form";
+import {
+  useFieldArray,
+  useForm,
+  FormProvider,
+  useWatch,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Plus, Loader2, Upload } from "lucide-react";
@@ -86,6 +91,7 @@ export function VocabularySetForm({
 }: VocabularySetFormProps) {
   const router = useRouter();
   const [raw, setRaw] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("manual");
   const listEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -119,6 +125,29 @@ export function VocabularySetForm({
     control: methods.control,
     name: "vocabularies",
   });
+
+  const watchedVocabularies = useWatch({
+    control: methods.control,
+    name: "vocabularies",
+  });
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  const visibleFields = useMemo(() => {
+    const entries = fields.map((field, index) => ({ field, index }));
+    if (!normalizedSearch) {
+      return entries;
+    }
+
+    return entries.filter(({ index }) => {
+      const vocab = watchedVocabularies?.[index];
+      const word = vocab?.word?.toLowerCase?.() ?? "";
+      const meaning = vocab?.meaning?.toLowerCase?.() ?? "";
+      return (
+        word.includes(normalizedSearch) || meaning.includes(normalizedSearch)
+      );
+    });
+  }, [fields, normalizedSearch, watchedVocabularies]);
 
   function handleImportJson(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -234,17 +263,35 @@ export function VocabularySetForm({
                 <TabsTrigger value="json">Nhập từ JSON</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="manual" className="mt-4 space-y-3">
+              <TabsContent value="manual" className="mt-3 space-y-4">
                 <Separator />
+                <Input
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Tìm theo từ vựng hoặc nghĩa để chỉnh sửa..."
+                />
+                {normalizedSearch ? (
+                  <p className="text-xs text-muted-foreground">
+                    Hiển thị {visibleFields.length}/{fields.length} từ phù hợp
+                  </p>
+                ) : null}
                 <div className="space-y-3">
-                  {fields.map((field, index) => (
-                    <VocabularyItemRow
-                      key={field.id}
-                      index={index}
-                      onRemove={() => remove(index)}
-                      canRemove={fields.length > 0}
-                    />
-                  ))}
+                  {visibleFields.length > 0 ? (
+                    visibleFields.map(({ field, index }) => (
+                      <VocabularyItemRow
+                        key={field.id}
+                        index={index}
+                        onRemove={() => remove(index)}
+                        canRemove={fields.length > 0}
+                      />
+                    ))
+                  ) : (
+                    <div className="rounded-md border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+                      Không tìm thấy từ phù hợp với từ khóa &ldquo;
+                      {searchTerm.trim()}
+                      &rdquo;
+                    </div>
+                  )}
                   <div ref={listEndRef} />
                 </div>
                 <Button

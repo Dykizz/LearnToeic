@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Query,
   Res,
   UseGuards,
   UseInterceptors,
@@ -21,6 +22,7 @@ import { AuthResponseDto } from './dto/auth-response.dto.js';
 import type { Response } from 'express';
 import { setRefreshTokenCookie } from '../../common/helpers/cookie.helper.js';
 import { ApiBaseResponse } from '../../common/decorators/api-base-response.decorator.js';
+import { GoogleAuthGuard } from './guards/google-auth.guard.js';
 
 @ApiTags('AUTH')
 @Controller('auth')
@@ -33,18 +35,21 @@ export class AuthController {
   @Public()
   @Get('google')
   @ApiOperation({ summary: 'Đăng nhập bằng Google' })
-  @UseGuards(AuthGuard('google'))
+  @UseGuards(GoogleAuthGuard)
   async googleLogin() {}
 
   @Public()
   @Get('google/callback')
   @ApiOperation({ summary: 'Callback sau khi đăng nhập Google' })
   @UseGuards(AuthGuard('google'))
-  async googleCallback(@CurrentUser() user: IGoogleAuth, @Res() res: Response) {
+  async googleCallback(
+    @CurrentUser() user: IGoogleAuth,
+    @Query('state') state: string | undefined,
+    @Res() res: Response,
+  ) {
     const result = await this.authService.googleAuth(user);
     setRefreshTokenCookie(res, result.refreshToken, this.configService);
-    const clientUrl =
-      this.configService.get<string>('CLIENT_URL') ?? 'http://localhost:3000';
+    const clientUrl = this.resolveClientUrlFromState(state);
     const params = new URLSearchParams({
       accessToken: result.accessToken,
       user: JSON.stringify(result.user),
@@ -79,5 +84,31 @@ export class AuthController {
   ) {
     this.authService.logout(user.id, refreshToken);
     return { clearRefreshToken: true };
+  }
+
+  private resolveClientUrlFromState(state?: string): string {
+    const fallback =
+      this.configService.get<string>('CLIENT_URL') ?? 'http://localhost:3000';
+    const whitelist =
+      this.configService
+        .get<string>('CORS_WHITELIST')
+        ?.split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean) ?? [];
+
+    if (!state) {
+      return fallback;
+    }
+
+    try {
+      const decoded = Buffer.from(state, 'base64url').toString('utf8');
+      const origin = new URL(decoded).origin;
+      if (whitelist.includes(origin)) {
+        return origin;
+      }
+      return fallback;
+    } catch {
+      return fallback;
+    }
   }
 }

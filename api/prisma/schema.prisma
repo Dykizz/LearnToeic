@@ -18,15 +18,9 @@ enum STAGE {
   MASTERED
 }
 
-enum TestType {
-  FULL_TEST
-  PRACTICE
-}
-
 enum TestSkill {
   LR
   SW
-  MIXED
 }
 
 enum PartSkill {
@@ -45,6 +39,16 @@ enum MediaType {
 enum ResponseType {
   AUDIO
   TEXT
+}
+
+enum VocabularySetSource {
+  SYSTEM
+  USER
+}
+
+enum VocabularySetVisibility {
+  PRIVATE
+  PUBLIC
 }
 
 
@@ -73,6 +77,10 @@ model VocabularySet {
   ownerId     Int?     @map("owner")
   name        String
   description String?
+
+  source      VocabularySetSource      @default(USER)
+  visibility  VocabularySetVisibility  @default(PRIVATE)
+  publishedAt DateTime?                @map("published_at")
 
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -169,7 +177,6 @@ model Test {
   title       String
   source      String?                  // 'ETS', 'self_made', ...
   slug        String    @unique
-  type        TestType
   skill       TestSkill
   description String?
   isPublished Boolean   @default(false) @map("is_published")

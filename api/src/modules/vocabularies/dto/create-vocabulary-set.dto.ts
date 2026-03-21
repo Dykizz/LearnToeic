@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -12,6 +13,10 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import {
+  VocabularySetSource,
+  VocabularySetVisibility,
+} from '../../../generated/prisma/enums.js';
 
 export class CreateVocabularyDto {
   @ApiProperty({ example: 'abandon', description: 'Từ vựng tiếng Anh' })
@@ -90,6 +95,19 @@ export class CreateVocabularySetDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiPropertyOptional({ enum: VocabularySetSource, description: 'Chỉ admin' })
+  @IsOptional()
+  @IsEnum(VocabularySetSource)
+  source?: VocabularySetSource;
+
+  @ApiPropertyOptional({
+    enum: VocabularySetVisibility,
+    description: 'Chỉ admin',
+  })
+  @IsOptional()
+  @IsEnum(VocabularySetVisibility)
+  visibility?: VocabularySetVisibility;
 
   @ApiProperty({
     type: [CreateVocabularyDto],

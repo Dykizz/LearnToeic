@@ -25,6 +25,9 @@ import { VocabulariesService } from './vocabularies.service.js';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
 import { ApiPaginatedResponse } from '../../common/decorators/api-paginated-response.decorator.js';
 import { ApiBaseResponse } from '../../common/decorators/api-base-response.decorator.js';
+import { GetVocabularySetsQueryDto } from './dto/vocabulary-request.dto.js';
+import { JWTPayload } from '../auth/dto/jwt-payload.dto.js';
+import { VocabularySetStatsDto } from './dto/vocabulary-set-stats.dto.js';
 
 @ApiTags('Vocabularies')
 @ApiBearerAuth('access-token')
@@ -44,10 +47,25 @@ export class VocabulariesController {
   })
   @ResponseMessage('Bộ từ vựng được tạo thành công')
   createVocabularySet(
-    @CurrentUser('id') userId: number,
+    @CurrentUser() user: JWTPayload,
     @Body() dto: CreateVocabularySetDto,
   ): Promise<VocabularySetBaseDto> {
-    return this.vocabulariesService.createVocabularySet(userId, dto);
+    return this.vocabulariesService.createVocabularySet(user, dto);
+  }
+
+  @Get()
+  @ApiOperation({
+    summary: 'Lấy bộ từ vựng ',
+    description:
+      'Admin có thể lấy tất cả bộ từ vựng, người dùng thường chỉ lấy được bộ từ vựng công khai ',
+  })
+  @ApiPaginatedResponse(VocabularySetBaseDto, 'Danh sách bộ từ vựng')
+  @ResponseMessage('Lấy thành công danh sách bộ từ vựng')
+  getVocabularySets(
+    @Query() query: GetVocabularySetsQueryDto,
+    @CurrentUser() user: JWTPayload,
+  ) {
+    return this.vocabulariesService.getVocabularySets(query, user);
   }
 
   @Get('my')
@@ -66,6 +84,16 @@ export class VocabulariesController {
     @Query() query: PaginationQueryDto,
   ) {
     return this.vocabulariesService.getMyVocabularySets(userId, query);
+  }
+
+  @Get('stats')
+  @ApiOperation({ summary: 'Thống kê bộ từ vựng' })
+  @ApiBaseResponse(VocabularySetStatsDto, {
+    description: 'Thống kê bộ từ vựng',
+  })
+  @ResponseMessage('Lấy thống kê thành công')
+  getVocabularySetStats(): Promise<VocabularySetStatsDto> {
+    return this.vocabulariesService.getVocabularySetStats();
   }
 
   @Patch(':id')

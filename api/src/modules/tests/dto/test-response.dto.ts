@@ -4,7 +4,6 @@ import {
   PartSkill,
   ResponseType,
   TestSkill,
-  TestType,
 } from '../../../generated/prisma/enums.js';
 
 type RawGroupMedia = {
@@ -65,7 +64,6 @@ type RawTestBase = {
   title: string;
   source: string | null;
   slug: string;
-  type: TestType;
   skill: TestSkill;
   description: string | null;
   isPublished: boolean;
@@ -304,9 +302,6 @@ export class TestBaseDto {
   @ApiProperty({ example: 'ets-2024-test-01' })
   slug!: string;
 
-  @ApiProperty({ enum: TestType, example: TestType.FULL_TEST })
-  type!: TestType;
-
   @ApiProperty({ enum: TestSkill, example: TestSkill.LR })
   skill!: TestSkill;
 
@@ -335,7 +330,6 @@ export class TestBaseDto {
     this.title = data.title;
     this.source = data.source;
     this.slug = data.slug;
-    this.type = data.type;
     this.skill = data.skill;
     this.description = data.description;
     this.isPublished = data.isPublished;

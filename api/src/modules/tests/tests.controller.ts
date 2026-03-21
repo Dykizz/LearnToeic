@@ -1,7 +1,17 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { TestsService } from './tests.service.js';
 import { CreateTestDto } from './dto/create-test.dto.js';
+import { UpdateTestDto } from './dto/update-test.dto.js';
 import { TestBaseDto, TestDetailDto } from './dto/test-response.dto.js';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
 import { ApiBaseResponse } from '../../common/decorators/api-base-response.decorator.js';
@@ -36,8 +46,7 @@ export class TestsController {
   @Public()
   @ApiOperation({
     summary: 'Danh sách bài test (phân trang)',
-    description:
-      'Hỗ trợ lọc theo type, skill, isPublished và tìm kiếm theo title.',
+    description: 'Hỗ trợ lọc theo skill, isPublished và tìm kiếm theo title.',
   })
   @ApiPaginatedResponse(TestBaseDto)
   @ResponseMessage('Lấy danh sách bài test thành công')
@@ -47,16 +56,42 @@ export class TestsController {
     return this.testsService.getTests(query);
   }
 
+  @Get('id/:id')
+  @ApiOperation({
+    summary: '[Admin] Chi tiết bài test theo id',
+    description:
+      'Dùng cho admin. Trả về toàn bộ cây parts → groups → media / questions / swQuestions.',
+  })
+  @ApiBaseResponse(TestDetailDto, { description: 'Chi tiết bài test' })
+  @ResponseMessage('Lấy chi tiết bài test thành công')
+  getTestById(@Param('id', ParseIntPipe) id: number): Promise<TestDetailDto> {
+    return this.testsService.getTestById(id);
+  }
+
   @Get(':slug')
   @Public()
   @ApiOperation({
-    summary: 'Chi tiết bài test theo slug',
+    summary: '[Client] Chi tiết bài test theo slug',
     description:
-      'Trả về toàn bộ cây parts → groups → media / questions / swQuestions.',
+      'Dùng cho client. Trả về toàn bộ cây parts → groups → media / questions / swQuestions.',
   })
   @ApiBaseResponse(TestDetailDto, { description: 'Chi tiết bài test' })
   @ResponseMessage('Lấy chi tiết bài test thành công')
   getTestBySlug(@Param('slug') slug: string): Promise<TestDetailDto> {
     return this.testsService.getTestBySlug(slug);
+  }
+
+  @Patch(':id')
+  @ApiOperation({
+    summary: '[Admin] Cập nhật bài test theo id',
+    description: 'Cập nhật partial hoặc toàn bộ bài test.',
+  })
+  @ApiBaseResponse(TestDetailDto, { description: 'Bài test sau khi cập nhật' })
+  @ResponseMessage('Cập nhật bài test thành công')
+  updateTest(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTestDto,
+  ): Promise<TestDetailDto> {
+    return this.testsService.updateTestById(id, dto);
   }
 }

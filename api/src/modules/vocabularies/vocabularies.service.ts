@@ -15,7 +15,16 @@ import {
   VocabularySetBaseDto,
   VocabularySetDetailDto,
 } from './dto/vocabulary-response.dto.js';
-import { STAGE } from '../../generated/prisma/enums.js';
+import {
+  STAGE,
+  VocabularySetSource,
+  VocabularySetVisibility,
+} from '../../generated/prisma/enums.js';
+import { GetVocabularySetsQueryDto } from './dto/vocabulary-request.dto.js';
+import { Role } from '@prisma/client';
+import { IJwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
+import { JWTPayload } from '../auth/dto/jwt-payload.dto.js';
+import { VocabularySetStatsDto } from './dto/vocabulary-set-stats.dto.js';
 
 const VOCABULARY_SET_BASE_SELECT = {
   id: true,
@@ -23,6 +32,8 @@ const VOCABULARY_SET_BASE_SELECT = {
   description: true,
   createdAt: true,
   updatedAt: true,
+  source: true,
+  visibility: true,
   _count: { select: { vocabularies: true } },
 } as const;
 
@@ -46,15 +57,29 @@ export class VocabulariesService {
   }
 
   async createVocabularySet(
-    userId: number,
+    user: JWTPayload,
     data: CreateVocabularySetDto,
   ): Promise<VocabularySetBaseDto> {
     const { name, description, vocabularies } = data;
+    const isAdmin = user.role === Role.ADMIN;
+
+    const source = isAdmin
+      ? (data.source ?? VocabularySetSource.SYSTEM)
+      : VocabularySetSource.USER;
+    const visibility = isAdmin
+      ? (data.visibility ?? VocabularySetVisibility.PRIVATE)
+      : VocabularySetVisibility.PRIVATE;
 
     const set = await this.prismaService.$transaction(async (tx) => {
       // 1. Create the vocabulary set
       const newSet = await tx.vocabularySet.create({
-        data: { name, description, owner: { connect: { id: userId } } },
+        data: {
+          name,
+          description,
+          source,
+          visibility,
+          ...(isAdmin ? {} : { owner: { connect: { id: user.id } } }),
+        },
         select: { id: true },
       });
 
@@ -80,7 +105,7 @@ export class VocabulariesService {
       // 3. Create progress for every word
       await tx.userVocabularyProgress.createMany({
         data: createdVocabs.map((v) => ({
-          userId,
+          userId: user.id,
           vocabularyId: v.id,
           ...this.buildDefaultProgress(v.difficulty),
         })),
@@ -97,6 +122,48 @@ export class VocabulariesService {
       ...set,
       totalVocabularies: set._count.vocabularies,
     });
+  }
+
+  async getVocabularySets(
+    query: GetVocabularySetsQueryDto,
+    user: IJwtPayload,
+  ): Promise<PaginatedResponseDto<VocabularySetBaseDto>> {
+    const isAdmin = user.role === Role.ADMIN;
+
+    const where = {
+      ...(!isAdmin && {
+        source: VocabularySetSource.SYSTEM,
+        visibility: VocabularySetVisibility.PUBLIC,
+      }),
+      ...(isAdmin && query.source && { source: query.source }),
+      ...(isAdmin && query.visibility && { visibility: query.visibility }),
+      ...(query.search && {
+        name: { contains: query.search, mode: 'insensitive' as const },
+      }),
+    };
+    const [sets, total] = await this.prismaService.$transaction([
+      this.prismaService.vocabularySet.findMany({
+        where,
+        select: VOCABULARY_SET_BASE_SELECT,
+        orderBy: query.sortBy
+          ? { [query.sortBy]: query.sortOrder ?? 'asc' }
+          : undefined,
+        skip: query.skip,
+        take: query.limit,
+      }),
+      this.prismaService.vocabularySet.count({ where }),
+    ]);
+
+    return {
+      data: sets.map(
+        (s) =>
+          new VocabularySetBaseDto({
+            ...s,
+            totalVocabularies: s._count.vocabularies,
+          }),
+      ),
+      meta: new PaginationMetaDto(total, query.page, query.limit),
+    };
   }
 
   async getMyVocabularySets(
@@ -274,5 +341,25 @@ export class VocabulariesService {
       throw new ForbiddenException('Bạn không có quyền xóa bộ từ này');
 
     await this.prismaService.vocabularySet.delete({ where: { id: setId } });
+  }
+
+  async getVocabularySetStats(): Promise<VocabularySetStatsDto> {
+    const [total, system, publicCount] = await this.prismaService.$transaction([
+      this.prismaService.vocabularySet.count(),
+      this.prismaService.vocabularySet.count({
+        where: { source: VocabularySetSource.SYSTEM },
+      }),
+      this.prismaService.vocabularySet.count({
+        where: { visibility: VocabularySetVisibility.PUBLIC },
+      }),
+    ]);
+
+    return new VocabularySetStatsDto({
+      total,
+      system,
+      user: total - system,
+      public: publicCount,
+      private: total - publicCount,
+    });
   }
 }

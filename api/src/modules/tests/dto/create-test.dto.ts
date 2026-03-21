@@ -6,6 +6,7 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  IsNotEmpty,
   IsOptional,
   IsString,
   IsUrl,
@@ -18,7 +19,6 @@ import {
   PartSkill,
   ResponseType,
   TestSkill,
-  TestType,
 } from '../../../generated/prisma/enums.js';
 
 export class CreateGroupMediaDto {
@@ -295,6 +295,7 @@ export class CreateTestPartDto {
 export class CreateTestDto {
   @ApiProperty({ description: 'Tiêu đề bài test', example: 'ETS 2024 Test 01' })
   @IsString()
+  @IsNotEmpty({ message: 'title không được để trống' })
   @MaxLength(300)
   title!: string;
 
@@ -317,17 +318,8 @@ export class CreateTestDto {
   slug?: string;
 
   @ApiProperty({
-    enum: TestType,
-    description: 'Loại test: FULL_TEST | PRACTICE',
-    example: TestType.FULL_TEST,
-  })
-  @IsEnum(TestType)
-  type!: TestType;
-
-  @ApiProperty({
     enum: TestSkill,
-    description:
-      'Kỹ năng: LR (Listening-Reading) | SW (Speaking-Writing) | MIXED',
+    description: 'Kỹ năng: LR (Listening-Reading) | SW (Speaking-Writing)',
     example: TestSkill.LR,
   })
   @IsEnum(TestSkill)

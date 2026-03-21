@@ -45,7 +45,7 @@ export class AuthService {
       existingUser = await this.prisma.user.create({
         data: {
           email,
-          fullName: `${firstName} ${lastName}`,
+          fullName: `${firstName} ${lastName || ''}`.trim(),
           avatarUrl: picture,
           googleId: user.googleId,
           role: Role.USER,

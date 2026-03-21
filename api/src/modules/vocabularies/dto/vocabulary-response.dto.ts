@@ -1,4 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  VocabularySetSource,
+  VocabularySetVisibility,
+} from '../../../generated/prisma/enums.js';
 
 export class VocabularyDto {
   @ApiProperty({ example: 1 })
@@ -54,6 +58,12 @@ export class VocabularySetBaseDto {
   @ApiProperty({ example: 10, description: 'Số lượng từ trong bộ' })
   totalVocabularies!: number;
 
+  @ApiProperty({ enum: VocabularySetSource })
+  source!: VocabularySetSource;
+
+  @ApiProperty({ enum: VocabularySetVisibility })
+  visibility!: VocabularySetVisibility;
+
   @ApiProperty()
   createdAt!: Date;
 
@@ -65,6 +75,8 @@ export class VocabularySetBaseDto {
     this.name = data.name;
     this.description = data.description;
     this.totalVocabularies = data.totalVocabularies;
+    this.source = data.source;
+    this.visibility = data.visibility;
     this.createdAt = data.createdAt;
     this.updatedAt = data.updatedAt;
   }

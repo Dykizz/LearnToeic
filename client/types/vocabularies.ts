@@ -11,11 +11,23 @@ export interface IVocabulary {
   createdAt: string;
 }
 
+export enum VocabularySetSource {
+  SYSTEM = "SYSTEM",
+  USER = "USER",
+}
+
+export enum VocabularySetVisibility {
+  PUBLIC = "PUBLIC",
+  PRIVATE = "PRIVATE",
+}
+
 export interface IVocabularySet {
   id: number;
   name: string;
   description?: string | null;
   totalVocabularies: number;
+  source: VocabularySetSource;
+  visibility: VocabularySetVisibility;
   createdAt: string;
   updatedAt: string;
 }
