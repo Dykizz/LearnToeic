@@ -361,3 +361,104 @@ export class TestDetailDto extends TestBaseDto {
 }
 
 export { TestDetailDto as TestResponseDto };
+
+export class PracticeQuestionDto {
+  id: number;
+  ordering: number;
+  questionText?: string | null;
+  optionA?: string | null;
+  optionB?: string | null;
+  optionC?: string | null;
+  optionD?: string | null;
+
+  constructor(data: RawQuestion) {
+    this.id = data.id;
+    this.ordering = data.ordering;
+    this.questionText = data.questionText;
+    this.optionA = data.optionA;
+    this.optionB = data.optionB;
+    this.optionC = data.optionC;
+    this.optionD = data.optionD;
+  }
+}
+
+export class PracticeSwQuestionDto {
+  id: number;
+  ordering: number;
+  skill: PartSkill;
+  questionText?: string | null;
+  responseType: ResponseType;
+  audioUrl?: string | null;
+
+  constructor(data: RawSwQuestion, partSkill: PartSkill) {
+    this.id = data.id;
+    this.ordering = data.ordering;
+    this.skill = partSkill;
+    this.questionText = data.questionText;
+    this.responseType = data.responseType;
+    this.audioUrl = data.audioUrl;
+  }
+}
+
+export class PracticeGroupDto {
+  id: number;
+  ordering: number;
+  contextNote?: string | null;
+  transcript?: string | null;
+  media: GroupMediaResponseDto[];
+  questions: PracticeQuestionDto[];
+  swQuestions: PracticeSwQuestionDto[];
+
+  constructor(data: RawQuestionGroup, partSkill: PartSkill) {
+    this.id = data.id;
+    this.ordering = data.ordering;
+    this.contextNote = data.contextNote;
+    this.transcript = data.transcript;
+    this.media = data.media.map((m) => new GroupMediaResponseDto(m));
+    this.questions = data.questions.map((q) => new PracticeQuestionDto(q));
+    this.swQuestions = data.swQuestions.map(
+      (sw) => new PracticeSwQuestionDto(sw, partSkill),
+    );
+  }
+}
+
+export class PracticePartDto {
+  id: number;
+  partNumber: number;
+  skill: PartSkill;
+  title?: string | null;
+  instructions?: string | null;
+  instructionAudioUrl?: string | null;
+  ordering: number;
+  groups: PracticeGroupDto[];
+
+  constructor(data: RawTestPart) {
+    this.id = data.id;
+    this.partNumber = data.partNumber;
+    this.skill = data.skill;
+    this.title = data.title;
+    this.instructions = data.instructions;
+    this.instructionAudioUrl = data.instructionAudioUrl;
+    this.ordering = data.ordering;
+    this.groups = data.groups.map((g) => new PracticeGroupDto(g, data.skill));
+  }
+}
+
+export class PracticeTestDto extends TestBaseDto {
+  parts: PracticePartDto[];
+
+  constructor(data: RawTestDetail) {
+    super(data);
+    this.parts = data.parts.map((p) => new PracticePartDto(p));
+    this.totalParts = this.parts.length;
+    this.totalQuestions = this.parts.reduce(
+      (sum, p) =>
+        sum +
+        p.groups.reduce(
+          (gs, g) => gs + g.questions.length + g.swQuestions.length,
+          0,
+        ),
+      0,
+    );
+  }
+}

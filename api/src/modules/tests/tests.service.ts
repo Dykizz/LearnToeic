@@ -15,7 +15,11 @@ import {
   UpdateQuestionDto,
   UpdateSwQuestionDto,
 } from './dto/update-test.dto.js';
-import { TestBaseDto, TestDetailDto } from './dto/test-response.dto.js';
+import {
+  PracticeTestDto,
+  TestBaseDto,
+  TestDetailDto,
+} from './dto/test-response.dto.js';
 import { GetTestsQueryParam } from './dto/test-request.dto.js';
 
 // Derive transaction client type từ PrismaService — không phụ thuộc path generated
@@ -55,7 +59,24 @@ export class TestsService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  // ─────────────────────────── Slug helpers ───────────────────────────
+  private buildPracticeInclude(parts?: number[]) {
+    return {
+      parts: {
+        ...(parts?.length ? { where: { partNumber: { in: parts } } } : {}),
+        orderBy: { ordering: 'asc' as const },
+        include: {
+          groups: {
+            orderBy: { ordering: 'asc' as const },
+            include: {
+              media: { orderBy: { ordering: 'asc' as const } },
+              questions: { orderBy: { ordering: 'asc' as const } },
+              swQuestions: { orderBy: { ordering: 'asc' as const } },
+            },
+          },
+        },
+      },
+    };
+  }
 
   private generateSlug(title: string): string {
     return (
@@ -95,8 +116,6 @@ export class TestsService {
 
     throw new ConflictException('Không thể tạo slug duy nhất cho bài test');
   }
-
-  // ─────────────────────────── Create ───────────────────────────
 
   async createTest(dto: CreateTestDto): Promise<TestBaseDto> {
     const slug = await this.createUniqueSlug(
@@ -204,8 +223,6 @@ export class TestsService {
       totalQuestions,
     });
   }
-
-  // ─────────────────────────── Update ───────────────────────────
 
   async updateTestById(id: number, dto: UpdateTestDto): Promise<TestDetailDto> {
     const existing = await this.prisma.test.findUnique({
@@ -482,5 +499,17 @@ export class TestsService {
     });
     if (!raw) throw new NotFoundException(`Không tìm thấy test id=${id}`);
     return new TestDetailDto({ ...raw, totalParts: 0, totalQuestions: 0 });
+  }
+
+  async getPracticeTest(
+    slug: string,
+    parts?: number[],
+  ): Promise<PracticeTestDto> {
+    const raw = await this.prisma.test.findUnique({
+      where: { slug },
+      include: this.buildPracticeInclude(parts),
+    });
+    if (!raw) throw new NotFoundException(`Không tìm thấy test "${slug}"`);
+    return new PracticeTestDto({ ...raw, totalParts: 0, totalQuestions: 0 });
   }
 }

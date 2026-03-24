@@ -12,13 +12,20 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { TestsService } from './tests.service.js';
 import { CreateTestDto } from './dto/create-test.dto.js';
 import { UpdateTestDto } from './dto/update-test.dto.js';
-import { TestBaseDto, TestDetailDto } from './dto/test-response.dto.js';
+import {
+  PracticeTestDto,
+  TestBaseDto,
+  TestDetailDto,
+} from './dto/test-response.dto.js';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
 import { ApiBaseResponse } from '../../common/decorators/api-base-response.decorator.js';
 import { ApiPaginatedResponse } from '../../common/decorators/api-paginated-response.decorator.js';
 import { PaginatedResponseDto } from '../../common/dtos/paginated-response.dto.js';
 import { Public } from '../../common/decorators/public.decorator.js';
-import { GetTestsQueryParam } from './dto/test-request.dto.js';
+import {
+  GetTestDetailQuery,
+  GetTestsQueryParam,
+} from './dto/test-request.dto.js';
 
 @ApiTags('Tests')
 @ApiBearerAuth('access-token')
@@ -66,6 +73,18 @@ export class TestsController {
   @ResponseMessage('Lấy chi tiết bài test thành công')
   getTestById(@Param('id', ParseIntPipe) id: number): Promise<TestDetailDto> {
     return this.testsService.getTestById(id);
+  }
+
+  @Get(':slug/practice')
+  @Public()
+  @ApiOperation({ summary: '[Client] Lấy đề thi để làm bài — không có đáp án' })
+  @ApiBaseResponse(PracticeTestDto)
+  @ResponseMessage('Lấy đề thi thành công')
+  getPracticeTest(
+    @Param('slug') slug: string,
+    @Query() query: GetTestDetailQuery,
+  ): Promise<PracticeTestDto> {
+    return this.testsService.getPracticeTest(slug, query.parts);
   }
 
   @Get(':slug')
