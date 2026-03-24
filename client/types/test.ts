@@ -105,3 +105,51 @@ export interface IGetTestsQuery {
   skill?: TestSkill;
   isPublished?: boolean;
 }
+
+export interface IPracticeQuestion {
+  id: number;
+  ordering: number;
+  questionText?: string | null;
+  optionA?: string | null;
+  optionB?: string | null;
+  optionC?: string | null;
+  optionD?: string | null;
+}
+
+export interface IPracticeSwQuestion {
+  id: number;
+  ordering: number;
+  skill: PartSkill;
+  questionText?: string | null;
+  responseType: ResponseType;
+  audioUrl?: string | null;
+}
+
+export interface IPracticeGroup {
+  id: number;
+  ordering: number;
+  contextNote?: string | null;
+  transcript?: string | null;
+  media: IGroupMedia[];
+  questions: IPracticeQuestion[];
+  swQuestions: IPracticeSwQuestion[];
+}
+
+export interface IPracticePart {
+  id: number;
+  partNumber: number;
+  skill: PartSkill;
+  title?: string | null;
+  instructions?: string | null;
+  instructionAudioUrl?: string | null;
+  ordering: number;
+  groups: IPracticeGroup[];
+}
+
+export interface IPracticeTest extends ITestBase {
+  parts: IPracticePart[];
+}
+
+export interface IGetPracticeTestQuery {
+  parts?: number[];
+}

@@ -1,7 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { http } from "@/lib/http";
 import { IPaginatedResponse } from "@/types/pagination";
-import { IGetTestsQuery, ITestBase, ITestDetail } from "@/types/test";
+import {
+  IGetPracticeTestQuery,
+  IGetTestsQuery,
+  IPracticeTest,
+  ITestBase,
+  ITestDetail,
+} from "@/types/test";
 
 const BASE = "/tests";
 
@@ -9,7 +15,6 @@ export const testKeys = {
   all: ["tests"] as const,
   list: (query?: IGetTestsQuery) => [...testKeys.all, "list", query] as const,
   detail: (slug: string) => [...testKeys.all, "detail", slug] as const,
-  detailById: (id: number) => [...testKeys.all, "detail", id] as const,
 };
 
 const testApi = {
@@ -17,8 +22,6 @@ const testApi = {
     http.get<IPaginatedResponse<ITestBase>>(BASE, { params: query }),
 
   getTestBySlug: (slug: string) => http.get<ITestDetail>(`${BASE}/${slug}`),
-
-  getTestById: (id: number) => http.get<ITestDetail>(`${BASE}/id/${id}`),
 };
 
 export const useTests = (query?: IGetTestsQuery) =>
@@ -36,9 +39,27 @@ export const useTestDetail = (slug: string) =>
     enabled: !!slug,
   });
 
-export const useTestDetailById = (id: number) =>
-  useQuery({
-    queryKey: testKeys.detailById(id),
-    queryFn: () => testApi.getTestById(id),
-    enabled: !!id,
+async function fetchPracticeTest(
+  slug: string,
+  query?: IGetPracticeTestQuery,
+): Promise<IPracticeTest> {
+  const params = new URLSearchParams();
+
+  if (query?.parts?.length) {
+    params.set("parts", query.parts.join(","));
+  }
+
+  return await http.get<IPracticeTest>(`/tests/${slug}/practice`, { params });
+}
+
+export function usePracticeTest(
+  slug: string | null,
+  query?: IGetPracticeTestQuery,
+) {
+  return useQuery({
+    queryKey: ["practice-test", slug, query?.parts],
+    queryFn: () => fetchPracticeTest(slug!, query),
+    enabled: Boolean(slug),
+    staleTime: 5 * 60 * 1000, // 5 phút — đề thi không đổi thường xuyên
   });
+}

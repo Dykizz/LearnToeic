@@ -16,3 +16,17 @@ export function formatDate(iso: string) {
 export function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
+
+export function formatTimeToString(totalSeconds: number) {
+  const safe = Math.max(totalSeconds, 0);
+  const h = Math.floor(safe / 3600)
+    .toString()
+    .padStart(2, "0");
+  const m = Math.floor((safe % 3600) / 60)
+    .toString()
+    .padStart(2, "0");
+  const s = Math.floor(safe % 60)
+    .toString()
+    .padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}

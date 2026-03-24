@@ -1,17 +1,22 @@
 "use client";
+
+import { useState } from "react";
 import { AppPagination } from "@/components/common/Pagination";
 import { TestCard } from "./_components/TestCard";
 import { TestCardSkeleton } from "./_components/TestCardSkeleton";
 import { TestsFilters } from "./_components/TestsFilters";
+import { PracticeDialog } from "./_components/PracticeDialog";
 import { useTests } from "@/services/test";
-import { IGetTestsQuery, TestSkill } from "@/types/test";
+import { IGetTestsQuery, ITestBase, TestSkill } from "@/types/test";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useState } from "react";
 
 export default function TestsPage() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const [skill, setSkill] = useState<TestSkill | "ALL">("ALL");
+
+  // 1 state duy nhất: test đang được chọn để luyện thi (null = dialog đóng)
+  const [practiceTest, setPracticeTest] = useState<ITestBase | null>(null);
 
   const search = useDebounce(searchInput, 400);
 
@@ -72,13 +77,20 @@ export default function TestsPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {data?.data.map((test) => (
-            <TestCard key={test.id} test={test} />
+            <TestCard key={test.id} test={test} onPractice={setPracticeTest} />
           ))}
         </div>
       )}
 
       {/* Pagination */}
       {data?.meta && <AppPagination meta={data.meta} onPageChange={setPage} />}
+
+      {/* 1 Dialog duy nhất cho toàn trang — chỉ mount khi có test được chọn */}
+      <PracticeDialog
+        key={practiceTest?.id ?? "practice-dialog-empty"}
+        test={practiceTest}
+        onClose={() => setPracticeTest(null)}
+      />
     </div>
   );
 }
